@@ -102,7 +102,7 @@ export async function saveProfile(form: FormData) {
   const skills = form.getAll("skills").map(String).filter(Boolean);
   await q(
     `update profiles set handle=$2, display_name=$3, headline=$4, bio=$5, open_to_collab=$6,
-        goals=$7::text[], locale=$8, is_complete = (length($5) >= 40 and array_length($7::text[],1) >= 0), updated_at = now()
+        goals=$7::text[], locale=$8, updated_at = now()
       where id = $1`,
     [
       user.id,
@@ -111,7 +111,7 @@ export async function saveProfile(form: FormData) {
       fd(form, "headline") || null,
       bio,
       form.get("open_to_collab") === "on",
-      JSON.stringify(form.getAll("goals").map(String)),
+      form.getAll("goals").map(String),
       lang,
     ]
   );
