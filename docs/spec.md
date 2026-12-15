@@ -27,7 +27,7 @@
 - Example projects are seeded with `is_example = true`, shown with a "مثال" badge, and removed with
   `delete from projects where is_example`.
 
-**Input**: Owner's concept document**Input**: Owner's concept document (27 KB, Arabic, received 2026-12-15); live check of the four
+**Input**: Owner's concept document (27 KB, Arabic, received 2026-12-15); live check of the four
 named competitors on 2026-12-15 (see `research.md` for quotes and URLs).
 **Owner**: Abdelrhman Silem
 

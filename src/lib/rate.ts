@@ -8,7 +8,7 @@ export async function rateLimit(action: string, identifier: string, limit: numbe
        count = case when rate_limits.window_start < now() - ($3 || ' seconds')::interval then 1 else rate_limits.count + 1 end,
        window_start = case when rate_limits.window_start < now() - ($3 || ' seconds')::interval then now() else rate_limits.window_start end
      returning count, window_start`,
-    [bucket, identifier, String(windowSeconds)]
+    [bucket, String(windowSeconds)]
   );
   return (row?.count ?? 0) <= limit;
 }
