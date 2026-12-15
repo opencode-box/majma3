@@ -65,7 +65,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, #0a0806 0%, rgba(10,8,6,0.95) 32%, rgba(10,8,6,0.62) 52%, rgba(10,8,6,0.18) 74%, rgba(10,8,6,0) 92%)",
+              "linear-gradient(to top, rgba(8,6,5,0.97) 0%, rgba(8,6,5,0.88) 16%, rgba(8,6,5,0.52) 33%, rgba(8,6,5,0.10) 58%, rgba(8,6,5,0) 80%)",
           }}
         />
         <div className="absolute inset-0 bg-[radial-gradient(115%_75%_at_100%_100%,rgba(10,8,6,0.6),transparent_62%)]" />
@@ -74,7 +74,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
             {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
           </span>
-          <h1 className="display mt-5 max-w-[18ch] text-[clamp(2.5rem,5vw,4.4rem)] leading-[1.08]">
+          <h1 className="display mt-5 max-w-[15ch] text-[clamp(2.2rem,3.3vw,3.4rem)] leading-[1.12]">
             {isAr ? (
               <>
                 المشروع <span className="text-clay">هو البطل</span>، مش البروفايل.
@@ -85,7 +85,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
               </>
             )}
           </h1>
-          <p className="mt-4 max-w-[44ch] text-[1rem] leading-[1.85] text-white/80">
+          <p className="mt-4 max-w-[38ch] text-[0.97rem] leading-[1.85] text-white/75">
             {isAr
               ? "اعرض اللي بتبنيه، قول محتاج إيه بالظبط، ولاقي اللي يكمّله."
               : "Show what you are building, say exactly what it needs, and find who completes it."}
