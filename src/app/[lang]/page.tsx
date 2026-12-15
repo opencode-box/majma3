@@ -38,7 +38,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
               (select count(*)::int from project_members m where m.project_id = p.id) as members
          from projects p join profiles pr on pr.id = p.owner_id
         where p.status = 'published'
-        order by p.published_at desc nulls last limit 6`
+        order by (select count(*) from opportunities o where o.project_id = p.id and o.status = 'open') desc, p.published_at desc nulls last limit 6`
     ),
     one<any>(
       `select (select count(*)::int from projects where status='published') as projects,
@@ -58,16 +58,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
               <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
               {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
             </span>
-            <h1 className="display mt-5 text-[clamp(2.5rem,5.4vw,4.6rem)] leading-[1.04]">
+            <h1 className="display mt-5 max-w-[15ch] text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.12]">
               {isAr ? (
                 <>
-                  المشروع <span className="text-clay">هو البطل</span>
-                  <br />مش البروفايل.
+                  المشروع <span className="text-clay">هو البطل</span>، مش البروفايل.
                 </>
               ) : (
                 <>
-                  The project <span className="text-clay">is the star</span>
-                  <br />not the profile.
+                  The project <span className="text-clay">is the star</span>, not the profile.
                 </>
               )}
             </h1>
@@ -89,7 +87,31 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             </p>
           </div>
           <div className="relative overflow-hidden rounded-[26px] bg-ink shadow-[0_2px_6px_rgba(12,12,12,0.08),0_28px_60px_-30px_rgba(12,12,12,0.6)]">
-            <CoverArt slug="devflow-cover" hasOpenRole className="h-[260px] w-full lg:h-[380px]" />
+            <CoverArt slug={projects[0]?.slug ?? "devflow"} hasOpenRole className="h-[300px] w-full lg:h-[400px]" />
+            <div className="pointer-events-none absolute inset-0 grid place-items-center">
+              <div className="w-[74%] overflow-hidden rounded-xl bg-[#141414] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
+                <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span dir="ltr" className="ms-2 font-mono text-[9px] text-white/40">app.devflow.io/workspace</span>
+                </div>
+                <div className="grid grid-cols-[54px_1fr] gap-2 p-3">
+                  <div className="space-y-1.5">
+                    {[70, 100, 85, 60].map((w, i) => (
+                      <div key={i} className="h-1.5 rounded bg-white/10" style={{ width: `${w}%` }} />
+                    ))}
+                  </div>
+                  <div dir="ltr" className="space-y-1 font-mono text-[8.5px] leading-relaxed text-white/55">
+                    <div><span className="text-[#ff8a65]">runtime</span>: node@22</div>
+                    <div><span className="text-[#ff8a65]">services</span>:</div>
+                    <div className="ps-2"><span className="text-[#9ccc65]">postgres:17</span></div>
+                    <div className="ps-2"><span className="text-[#9ccc65]">redis:7</span></div>
+                    <div className="text-white/30">// booted in 0.8s</div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5">
               <div className="flex items-end justify-between gap-4">
                 <div>
