@@ -56,7 +56,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           src="/images/hero.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_35%]"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
         <div className="relative container-page flex min-h-[72vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[80vh]">
