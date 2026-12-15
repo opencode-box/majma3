@@ -69,6 +69,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           }}
         />
         <div className="absolute inset-0 bg-[radial-gradient(115%_75%_at_100%_100%,rgba(10,8,6,0.6),transparent_62%)]" />
+        <div className="absolute inset-0 sm:hidden bg-[linear-gradient(to_top,#080605_0%,rgba(8,6,5,0.94)_38%,rgba(8,6,5,0.55)_58%,rgba(8,6,5,0.12)_82%,transparent_96%)]" />
         <div className="relative container-page flex min-h-[76vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[84vh]">
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
