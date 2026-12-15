@@ -88,8 +88,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           </div>
           <div className="relative overflow-hidden rounded-[26px] bg-ink shadow-[0_2px_6px_rgba(12,12,12,0.08),0_28px_60px_-30px_rgba(12,12,12,0.6)]">
             <CoverArt slug={projects[0]?.slug ?? "devflow"} hasOpenRole className="h-[300px] w-full lg:h-[400px]" />
-            <div className="pointer-events-none absolute inset-0 grid place-items-center">
-              <div className="w-[74%] overflow-hidden rounded-xl bg-[#141414] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
+            <div className="pointer-events-none absolute inset-0 grid place-items-start pt-6 sm:place-items-center sm:pt-0">
+              <div className="w-[86%] overflow-hidden rounded-xl bg-[#141414] sm:w-[74%] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
                 <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
                   <span className="h-2 w-2 rounded-full bg-white/25" />
                   <span className="h-2 w-2 rounded-full bg-white/25" />

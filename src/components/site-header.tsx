@@ -32,7 +32,7 @@ export async function SiteHeader({
   const hue = user ? HUES[user.handle.charCodeAt(0) % HUES.length] : HUES[0];
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/92 backdrop-blur">
-      <div className="container-page flex items-center gap-2 py-3">
+      <div className="container-page flex items-center gap-1.5 py-3 sm:gap-2">
         <Link href={lp(locale, "/")} className="flex items-center gap-2 shrink-0">
           <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
             <rect width="32" height="32" rx="6" fill="#0c0c0c" />
@@ -49,7 +49,7 @@ export async function SiteHeader({
           ]}
         />
         <Link
-          className="ms-auto px-2 text-sm text-ink-mute hover:text-ink"
+          className="ms-auto px-1 text-[13px] text-ink-mute hover:text-ink sm:px-2 sm:text-sm"
           href={locale === "ar" ? "/en" : "/"}
           hrefLang={locale === "ar" ? "en" : "ar"}
           aria-label={locale === "ar" ? "English" : "العربية"}
@@ -108,10 +108,10 @@ export async function SiteHeader({
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <Link href={lp(locale, "/login")} className="btn btn-ghost text-sm">
+            <Link href={lp(locale, "/login")} className="btn btn-ghost whitespace-nowrap text-[12.5px] sm:text-sm">
               {t.login}
             </Link>
-            <Link href={lp(locale, "/signup")} className="btn btn-primary text-sm">
+            <Link href={lp(locale, "/signup")} className="btn btn-primary whitespace-nowrap text-[12.5px] sm:text-sm">
               {t.signup}
             </Link>
           </div>
