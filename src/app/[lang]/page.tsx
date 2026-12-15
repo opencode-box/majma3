@@ -61,9 +61,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         </picture>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
-        <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-black/25 to-transparent" />
-        <div className="relative container-page flex min-h-[72vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[80vh]">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, #0a0806 0%, rgba(10,8,6,0.95) 32%, rgba(10,8,6,0.62) 52%, rgba(10,8,6,0.18) 74%, rgba(10,8,6,0) 92%)",
+          }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(115%_75%_at_100%_100%,rgba(10,8,6,0.6),transparent_62%)]" />
+        <div className="relative container-page flex min-h-[76vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[84vh]">
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
             {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
