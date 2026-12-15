@@ -58,7 +58,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             src="/images/hero-desktop.jpg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-top lg:object-center"
           />
         </picture>
         <div
