@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #14110f;
+  --color-ink-soft: #4a423c;
+  --color-ink-mute: #7a6f66;
+  --color-paper: #fbf7f1;
+  --color-paper-2: #f3ece2;
+  --color-line: #e2d7c7;
+  --color-sand: #efe3d0;
+  --color-clay: #b4552d;
+  --color-clay-deep: #8f3f1e;
+  --color-olive: #4f6b4a;
+  --color-olive-soft: #e6ecdf;
+  --color-gold: #c08a2e;
+  --color-danger: #a3311f;
+  --radius-card: 14px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.75;
+    font-feature-settings: "kern";
+  }
+  :where(a) {
+    color: inherit;
+    text-decoration: none;
+  }
+  :where(h1, h2, h3, h4) {
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  :where(button, input, select, textarea) {
+    font-family: inherit;
+    font-size: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-sand);
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@utility card {
+  background: #fffdf9;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid transparent;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@utility btn-primary {
+  background: var(--color-clay);
+  color: #fff;
+}
+
+@utility btn-ghost {
+  border-color: var(--color-line);
+  background: #fffdf9;
+  color: var(--color-ink);
+}
+
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper-2);
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+
+@utility field {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  background: #fffdf9;
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  line-height: 1.6;
+}
+
+@utility label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-block-end: 0.35rem;
+  color: var(--color-ink-soft);
+}
