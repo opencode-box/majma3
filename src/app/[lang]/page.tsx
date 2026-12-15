@@ -52,12 +52,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
   return (
     <div>
       <section className="relative isolate overflow-hidden bg-ink">
-        <img
-          src="/images/hero.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-bottom"
-        />
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/images/hero-mobile.jpg" />
+          <img
+            src="/images/hero-desktop.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </picture>
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
         <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-black/25 to-transparent" />
         <div className="relative container-page flex min-h-[72vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[80vh]">
