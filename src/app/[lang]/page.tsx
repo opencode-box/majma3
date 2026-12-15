@@ -1,58 +1,152 @@
 import Link from "next/link";
-import { lp, type Locale } from "../../lib/i18n";
-import { exploreProjects } from "../../lib/data";
-import { ProjectCard } from "../../components/project-card";
+import { lp, getDict, type Locale } from "@/lib/i18n";
+import { q, one } from "@/lib/db";
+import { CoverArt } from "@/components/cover-art";
+import { timeAgo } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
+const KIND_LABEL: Record<string, [string, string]> = {
+  project: ["مشروع", "Project"],
+  idea: ["فكرة", "Idea"],
+  open_source: ["مفتوح المصدر", "Open source"],
+  startup: ["ستارت أب", "Startup"],
+};
+const SEGMENT: Record<string, string> = {
+  project: "projects",
+  idea: "ideas",
+  open_source: "open-source",
+  startup: "startups",
+};
+const STAGE: Record<string, [string, string]> = {
+  idea: ["فكرة", "Idea"],
+  prototype: ["نموذج أولي", "Prototype"],
+  mvp: ["نسخة أولى", "MVP"],
+  launched: ["متاح", "Launched"],
+  growing: ["بينمو", "Growing"],
+};
+
 export default async function Home({ params }: { params: Promise<{ lang: Locale }> }) {
   const { lang } = await params;
-  const { getDict } = await import("../../lib/i18n");
   const t = getDict(lang);
-  const { items } = await exploreProjects({ limit: 6, sort: "activity" });
+  const isAr = lang === "ar";
+  const [projects, counts] = await Promise.all([
+    q<any>(
+      `select p.id, p.slug, p.name, p.tagline, p.kind, p.stage, p.published_at, p.view_count,
+              pr.handle as owner_handle,
+              (select count(*)::int from opportunities o where o.project_id = p.id and o.status = 'open') as open_roles,
+              (select count(*)::int from project_members m where m.project_id = p.id) as members
+         from projects p join profiles pr on pr.id = p.owner_id
+        where p.status = 'published'
+        order by p.published_at desc nulls last limit 6`
+    ),
+    one<any>(
+      `select (select count(*)::int from projects where status='published') as projects,
+              (select count(*)::int from opportunities where status='open') as roles,
+              (select count(*)::int from projects where status='published' and kind='open_source') as oss,
+              (select count(*)::int from projects where status='published' and kind='idea') as ideas,
+              (select count(*)::int from profiles where status='active') as people`
+    ),
+  ]);
+
   return (
     <div>
-      <section className="container-page pt-14 pb-10">
-        <p className="text-sm font-semibold text-clay-deep mb-3">{t.site} · {t.tagline}</p>
-        <h1 className="text-4xl sm:text-5xl font-bold max-w-3xl leading-[1.25]">{t.heroTitle}</h1>
-        <p className="mt-5 max-w-2xl text-lg text-ink-soft leading-[1.9]">{t.heroSub}</p>
-        <div className="mt-7 flex flex-wrap items-center gap-3">
-          <Link href={lp(lang, "/explore")} className="btn btn-primary">{t.explore}</Link>
-          <Link href={lp(lang, "/projects/new")} className="btn btn-ghost">{t.newProject}</Link>
-          <Link href={lp(lang, "/collaboration")} className="btn btn-ghost">{t.collaboration}</Link>
+      <section className="bg-ink text-white">
+        <div className="container-page pt-14 pb-0">
+          <p className="font-mono text-[11px] tracking-[0.22em] text-[#a8a29a] uppercase">
+            {isAr ? "مَجمَع · مجتمع من اللي بيبنوا" : "Majma3 · a community of builders"}
+          </p>
+          <h1 className="display mt-4 text-[clamp(2.6rem,6.4vw,5.4rem)] max-w-[16ch]">
+            {isAr ? (
+              <>المشروع <span className="text-clay">هو البطل</span>، مش البروفايل.</>
+            ) : (
+              <>The project <span className="text-clay">is the star</span>, not the profile.</>
+            )}
+          </h1>
+          <p className="mt-5 max-w-[52ch] text-[1.0625rem] leading-[1.85] text-[#d6d0c6]">
+            {isAr
+              ? "اعرض اللي بتبنيه، قول محتاج إيه بالظبط، ولاقي الناس اللي تكمّله. مشروع، فكرة، ريبو مفتوح المصدر، أو ستارت أب: كل واحد له صفحة، وكل صفحة بتقول محتاجتها."
+              : "Show what you are building, state exactly what it needs, and find the people who complete it. A project, an idea, an open source repo or a startup: each gets a page, and each page says what it needs."}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3 pb-12">
+            <Link href={lp(lang, "/explore")} className="btn btn-primary">
+              {isAr ? "استكشف المشاريع" : "Explore projects"}
+            </Link>
+            <Link href={lp(lang, "/projects/new")} className="btn btn-ghost border-white/25 bg-transparent text-white hover:bg-white/10">
+              {isAr ? "أضف مشروعك" : "Add your project"}
+            </Link>
+          </div>
         </div>
-      </section>
-
-      <section className="border-y border-line bg-paper-2/60">
-        <div className="container-page py-8 grid gap-6 sm:grid-cols-3">
-          {[
-            [lang === "ar" ? "صفحة لكل مشروع" : "A page per project", lang === "ar" ? "مشروع، فكرة، ريبو مفتوح المصدر، ستارت أب: كل واحد له صفحة بتقول محتاجة إيه بالظبط." : "Project, idea, open source repo, startup: each has a page that says exactly what it needs."],
-            [lang === "ar" ? "تعاون مش وظيفة" : "Collaboration, not a job", lang === "ar" ? "تطوع، حصة، أو مدفوع: كل فرصة بتعلن مقابلها من أول لحظة، مفيش كلام مخفي." : "Volunteer, equity or paid: every role states its compensation up front."],
-            [lang === "ar" ? "عربي من الأول" : "Arabic first", lang === "ar" ? "البحث بيفهم الهمزات والتاء المربوطة، والصفحات كلها بتظهر في بحث جوجل بالعربي." : "Search understands hamza and taa-marbuta forms, and pages are indexable in Arabic."],
-          ].map(([title, body]) => (
-            <div key={title as string}>
-              <h2 className="text-lg font-semibold mb-1">{title}</h2>
-              <p className="text-ink-soft text-[0.95rem] leading-relaxed">{body}</p>
-            </div>
-          ))}
+        <div className="border-t border-white/15">
+          <div className="container-page grid grid-cols-2 sm:grid-cols-4 divide-x divide-white/10 [direction:rtl]">
+            {[
+              [counts?.projects ?? 0, isAr ? "مشروع منشور" : "published projects"],
+              [counts?.roles ?? 0, isAr ? "فرصة مفتوحة" : "open roles"],
+              [counts?.oss ?? 0, isAr ? "مفتوح المصدر" : "open source"],
+              [counts?.ideas ?? 0, isAr ? "فكرة تنتظر رأيك" : "ideas waiting"],
+            ].map(([n, label], i) => (
+              <div key={i} className="py-5 ps-0 pe-6 first:ps-0">
+                <b className="block font-display text-2xl font-extrabold">{Number(n).toLocaleString(isAr ? "ar-EG" : "en-GB")}</b>
+                <span className="text-[11.5px] text-[#8f8a80]">{label as string}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="container-page py-12">
-        <div className="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-2xl font-semibold">{lang === "ar" ? "أحدث المشاريع" : "Latest projects"}</h2>
-            <p className="text-ink-mute text-sm mt-1">
-              {lang === "ar" ? "مشاريع توضيحية لحد ما تبدأ المشاريع الحقيقية" : "Example projects until the first real ones arrive"}
-            </p>
-          </div>
+        <div className="flex items-end justify-between gap-4 mb-5">
+          <h2 className="display text-2xl">{isAr ? "أحدث المشاريع" : "Latest projects"}</h2>
           <Link href={lp(lang, "/explore")} className="text-sm font-semibold text-clay-deep hover:underline">
-            {t.explore} →
+            {t.explore} ←
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((p) => (
-            <ProjectCard key={p.id} p={p} locale={lang} t={t} />
+        <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((p) => (
+            <article key={p.id} className="bg-paper flex flex-col">
+              <Link href={lp(lang, `/${SEGMENT[p.kind]}/${p.slug}`)} className="block">
+                <CoverArt slug={p.slug} hasOpenRole={p.open_roles > 0} className="h-36 w-full" />
+              </Link>
+              <div className="p-5 flex flex-col flex-1">
+                <div className="flex items-center gap-2 text-[11px] text-ink-mute">
+                  <span className="font-mono uppercase tracking-widest">{isAr ? KIND_LABEL[p.kind]?.[0] : KIND_LABEL[p.kind]?.[1]}</span>
+                  <span aria-hidden>·</span>
+                  <span>{isAr ? STAGE[p.stage]?.[0] : STAGE[p.stage]?.[1]}</span>
+                  {p.open_roles > 0 && (
+                    <span className="ms-auto font-semibold text-clay-deep">
+                      {p.open_roles} {isAr ? "فرصة" : "open"}
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-2 text-xl font-bold leading-snug">
+                  <Link href={lp(lang, `/${SEGMENT[p.kind]}/${p.slug}`)} className="hover:text-clay-deep">
+                    {p.name}
+                  </Link>
+                </h3>
+                <p className="mt-1 text-[0.95rem] leading-relaxed text-ink-soft line-clamp-2">{p.tagline}</p>
+                <div className="mt-auto pt-4 flex items-center gap-2 text-[11.5px] text-ink-mute">
+                  <span dir="ltr">@{p.owner_handle}</span>
+                  <span aria-hidden>·</span>
+                  <span>{p.members} {isAr ? "في الفريق" : "members"}</span>
+                  <span className="ms-auto">{p.published_at ? timeAgo(p.published_at, lang) : ""}</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-paper-2">
+        <div className="container-page py-12 grid gap-8 sm:grid-cols-3">
+          {[
+            [isAr ? "صفحة لكل مشروع" : "A page per project", isAr ? "مشروع، فكرة، ريبو مفتوح المصدر، ستارت أب: كل واحد له صفحة بتقول محتاجة إيه بالظبط، وبأي مقابل." : "Project, idea, repo, startup: each page states exactly what it needs, and at what compensation."],
+            [isAr ? "تعاون مش وظيفة" : "Collaboration, not a job", isAr ? "تطوع، حصة، أو مدفوع: كل فرصة بتعلن مقابلها من أول لحظة، مفيش كلام مخفي." : "Volunteer, equity or paid: every role states its compensation up front."],
+            [isAr ? "عربي من الأول" : "Arabic first", isAr ? "البحث بيفهم الهمزات والتاء المربوطة، والصفحات بتظهر في بحث جوجل بالعربي." : "Search understands hamza and taa-marbuta forms, and pages are indexable in Arabic."],
+          ].map(([title, body]) => (
+            <div key={title as string}>
+              <h2 className="display text-lg mb-1">{title}</h2>
+              <p className="text-ink-soft text-[0.95rem] leading-relaxed">{body}</p>
+            </div>
           ))}
         </div>
       </section>

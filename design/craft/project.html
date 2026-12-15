@@ -1,0 +1,186 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<style>
+:root{--ink:#0c0c0c;--paper:#f2efe8;--surface:#fffdf9;--rule:#ddd5c7;--acc:#ff4a1c;--muted:#6b655c;--olive:#2f6b3f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Sans Arabic",sans-serif;font-size:16px;line-height:1.75}
+.kufi{font-family:"Noto Kufi Arabic Black","Noto Kufi Arabic",sans-serif;font-weight:900}
+nav{display:flex;align-items:center;gap:26px;padding:18px 40px;border-bottom:1px solid var(--rule)}
+nav .b{font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;font-size:19px}
+nav a{color:#3a3a3a;text-decoration:none;font-size:14px}
+nav .r{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.btn{background:var(--ink);color:#fff;padding:9px 18px;border-radius:2px;font-size:13.5px;font-weight:700;border:0}
+.btn.acc{background:var(--acc);color:#180a05}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:44px;padding:44px 40px 0}
+.kick{font-family:"DejaVu Sans Mono",monospace;font-size:11.5px;letter-spacing:.2em;color:#a8a29a}
+h1{font-family:"Noto Kufi Arabic Black","Noto Kufi Arabic",sans-serif;font-weight:900;font-size:86px;line-height:1.02;margin:14px 0 14px;letter-spacing:-.01em}
+.tag{font-size:21px;color:#d6d0c6;max-width:520px;line-height:1.6}
+.people{display:flex;align-items:center;gap:12px;margin-top:26px}
+.stack{display:flex}
+.stack span{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);margin-inline-start:-10px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.stack span:first-child{margin:0}
+.people small{color:#a8a29a;font-size:12.5px}
+.hero-meta{display:flex;gap:30px;margin-top:22px;font-size:13px;color:#a8a29a}
+.hero-meta b{color:#fff;font-weight:700}
+.shot{align-self:end;position:relative;transform:translateY(0)}
+.window{background:#151515;border:1px solid #2b2b2b;border-radius:10px 10px 0 0;overflow:hidden;box-shadow:0 -18px 50px rgba(0,0,0,.45)}
+.chrome{height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#1d1d1d;border-bottom:1px solid #2b2b2b}
+.chrome i{width:8px;height:8px;border-radius:50%;background:#3a3a3a;display:block}
+.chrome .url{margin-inline-start:10px;font-family:"DejaVu Sans Mono",monospace;font-size:10px;color:#8a8a8a;direction:ltr}
+.app{display:grid;grid-template-columns:150px 1fr;height:322px}
+.app .side{background:#181818;border-inline-end:1px solid #262626;padding:12px 10px}
+.app .side div{height:8px;background:#2a2a2a;border-radius:3px;margin-bottom:9px}
+.app .side div:nth-child(1){width:70%;background:#3a3a3a}
+.app .side div:nth-child(4){width:55%}
+.app .main{padding:14px}
+.code{font-family:"DejaVu Sans Mono",monospace;font-size:10.5px;line-height:1.85;direction:ltr;text-align:left;color:#c9c4bb}
+.code .k{color:#ff8a65}.code .s{color:#9ccc65}.code .c{color:#6f6f6f}.code .f{color:#82b1ff}
+.term{margin-top:12px;background:#0f0f0f;border:1px solid #262626;border-radius:6px;padding:10px;font-family:"DejaVu Sans Mono",monospace;font-size:10px;color:#8fbf8f;direction:ltr;text-align:left;line-height:1.9}
+.badge{margin-inline-start:auto;background:var(--acc);color:#180a05;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:2px}
+.strip{grid-column:1/-1;display:flex;border-top:1px solid #262626;margin-top:0;padding:0}
+.strip div{padding:16px 26px 18px;border-inline-start:1px solid #262626}
+.strip div:first-child{border:0;padding-inline-start:0}
+.strip b{font-family:"Noto Kufi Arabic",sans-serif;font-size:22px;display:block;line-height:1.2}
+.strip span{font-size:11.5px;color:#8f8a80}
+
+/* body */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;padding:34px 40px 56px}
+.sec{margin-bottom:30px}
+.sec .n{font-family:"DejaVu Sans Mono",monospace;font-size:11px;color:#8a8378}
+.sec h2{font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;font-size:24px;margin:2px 0 12px}
+.sec p{color:#2b2823;margin-bottom:12px;font-size:16.5px}
+.pull{border-inline-start:3px solid var(--acc);padding-inline-start:16px;font-size:17px;color:#3a352e;margin:16px 0}
+.role{background:var(--surface);border:1px solid var(--rule);padding:20px}
+.role .top{display:flex;align-items:flex-start;gap:12px}
+.role h3{font-family:"Noto Kufi Arabic",sans-serif;font-size:20px;font-weight:800;color:var(--acc)}
+.role .pay{font-size:13px;color:#2b2823;font-weight:700;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.chip{font-size:11.5px;border:1px solid var(--rule);padding:3px 9px;border-radius:2px;color:#4a453d;background:#faf7f0}
+.role ul{margin:10px 0 16px;padding-inline-start:18px;font-size:14.5px;color:#2b2823}
+.role li{margin-bottom:5px}
+.role .foot{display:flex;align-items:center;gap:14px}
+.role .foot small{color:var(--muted);font-size:12px}
+.up{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.up:last-child{border:0}
+.up h4{font-size:15.5px;font-weight:700}
+.up p{font-size:14.5px;color:#3a352e;margin-top:2px}
+.up time{font-family:"DejaVu Sans Mono",monospace;font-size:10.5px;color:#8a8378}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.card{background:var(--surface);border:1px solid var(--rule);padding:18px;margin-bottom:16px}
+.card h4{font-family:"Noto Kufi Arabic",sans-serif;font-size:14px;font-weight:800;margin-bottom:12px}
+.member{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe8db}
+.member:last-child{border:0}
+.member b{font-size:13.5px}
+.member small{display:block;color:var(--muted);font-size:11.5px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #efe8db}
+.kv:last-child{border:0}
+.kv span{color:var(--muted)}
+.cover{border:1px solid var(--rule);overflow:hidden;margin-bottom:16px}
+.cover .art{height:132px;background:#0c0c0c;position:relative;overflow:hidden}
+.cover .art .grid{position:absolute;inset:0;background-image:linear-gradient(#1e1e1e 1px,transparent 1px),linear-gradient(90deg,#1e1e1e 1px,transparent 1px);background-size:22px 22px}
+.cover .art .arc{position:absolute;width:210px;height:210px;border-radius:50%;border:2px solid var(--acc);inset-inline-start:-60px;top:-96px;opacity:.9}
+.cover .art .bar{position:absolute;inset-inline-end:18px;bottom:18px;width:88px;height:8px;background:var(--acc)}
+.cover .art .lbl{position:absolute;inset-inline-end:18px;top:16px;font-family:"DejaVu Sans Mono",monospace;font-size:10px;color:#8a8378;letter-spacing:.16em}
+.cover .cap{padding:10px 12px;font-size:11.5px;color:var(--muted);background:var(--surface)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+</style></head><body>
+
+<nav><span class="b">مَجمَع</span><a>المشاريع</a><a>الأفكار</a><a>مفتوح المصدر</a><a>الناس</a>
+  <span class="r"><span class="btn">تابع المشروع</span></span></nav>
+
+<header class="hero">
+  <div>
+    <div class="kick">مشروع · نسخة أولى · أدوات مطورين</div>
+    <h1>DevFlow</h1>
+    <div class="tag">بيئة تطوير سحابية جاهزة في ثانية، بدل ما كل مطور يقعد ساعات يظبط بيئته.</div>
+    <div class="people">
+      <div class="stack">
+        <span style="background:#3b5f3a">أ</span><span style="background:#8f3f1e">م</span>
+        <span style="background:#5b4a8a">س</span><span style="background:#7a5510">ن</span>
+      </div>
+      <small>٤ في الفريق · صاحب المشروع <span dir="ltr">@devflow</span></small>
+    </div>
+    <div class="hero-meta"><span><b>٢٤٠</b> مشاهدة</span><span><b>١</b> فرصة مفتوحة</span><span>آخر تحديث <b>قبل يومين</b></span></div>
+  </div>
+  <div class="shot">
+    <div class="window">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">app.devflow.io/workspace</span><span class="badge">مفتوح للانضمام</span></div>
+      <div class="app">
+        <div class="side"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="main">
+          <div class="code"><span class="c">// workspace.yml</span><br>
+<span class="k">runtime</span>: node@22<br>
+<span class="k">services</span>:<br>&nbsp;&nbsp;- <span class="s">postgres:17</span><br>&nbsp;&nbsp;- <span class="s">redis:7</span><br>
+<span class="k">on_start</span>: <span class="f">npm run dev</span><br>
+<span class="c">// booted in 0.8s</span></div>
+          <div class="term">$ devflow up<br>✓ postgres ready<br>✓ redis ready<br>✓ app listening :3000<br><span style="color:#ff8a65">→ open http://localhost:3000</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="strip">
+    <div><b>٠٫٨ث</b><span>زمن الإقلاع</span></div>
+    <div><b>١٢٤</b><span>مطور يستخدمه أسبوعيًا</span></div>
+    <div><b>٣</b><span>خدمات جاهزة</span></div>
+    <div><b>MIT</b><span>ترخيص الأدوات</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <section class="sec"><div class="n">01</div><h2>ما هو</h2>
+      <p>DevFlow بياخد وصف المشروع ويبني بيئة كاملة على السحابة: قاعدة بيانات، كاش، سيرفر، وأدوات اختبار، كلها شغالة قبل ما تفتح المحرر. الفكرة إن المطور يقضي وقته في الكود، مش في تركيب الأدوات.</p>
+      <div class="pull">«أول أسبوع في أي مشروع جديد بيضيع في الإعداد. ده اللي بنحاول نشيله.»</div>
+      <p>النسخة الحالية بتدعم Node وPython، وبتفتح البيئة في أقل من ثانية، وبتقدر تشارك نفس البيئة مع الفريق بلينك واحد.</p>
+    </section>
+
+    <section class="sec"><div class="n">02</div><h2>ما يحتاجه الآن</h2>
+      <div class="role">
+        <div class="top"><div>
+          <h3>مطوّر backend</h3>
+          <div class="pay">مدفوع · ٣٠٠٠–٥٠٠٠ جنيه شهريًا</div>
+        </div></div>
+        <div class="chips"><span class="chip">Node.js</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span><span class="chip">بارت تايم</span><span class="chip">١ مكان</span></div>
+        <ul><li>تملك طبقة تشغيل الحاويات من أول الطلب لحد الإغلاق.</li><li>تشتغل مع المصمم على شاشة إعداد المشروع.</li><li>مراجعة أسبوعية، واجتماع واحد كل أسبوعين.</li></ul>
+        <div class="foot"><span class="btn acc">قدّم على الفرصة</span><small>٢ تقدّموا · مفتوحة من ٣ أيام</small></div>
+      </div>
+    </section>
+
+    <section class="sec"><div class="n">03</div><h2>التحديثات</h2>
+      <div class="up"><div class="av" style="background:#3b5f3a">أ</div><div>
+        <h4>انتقلنا للحاويات الخفيفة</h4>
+        <p>البيئة بقت بتفتح في ٠٫٨ ثانية بدل ٤ ثواني، واستهلاك الذاكرة نزل النص.</p>
+        <time>قبل يومين · أحمد</time></div></div>
+      <div class="up"><div class="av" style="background:#8f3f1e">م</div><div>
+        <h4>أول ١٠٠ مستخدم تجريبي</h4>
+        <p>وصلنا للرقم ده الأسبوع اللي فات. أهم حاجة اتقالت: عايزين دعم Python قبل أي حاجة تانية.</p>
+        <time>قبل أسبوع · مريم</time></div></div>
+    </section>
+  </main>
+
+  <aside>
+    <div class="cover"><div class="art"><div class="grid"></div><div class="arc"></div><div class="bar"></div><div class="lbl">DEVFLOW / 0.4</div></div><div class="cap">لقطة من مساحة العمل · النسخة ٠٫٤</div></div>
+    <div class="card"><h4>الفريق · ٤</h4>
+      <div class="member"><div class="av" style="background:#3b5f3a">أ</div><div><b>أحمد سيد</b><small>صاحب المشروع</small></div></div>
+      <div class="member"><div class="av" style="background:#8f3f1e">م</div><div><b>مريم فؤاد</b><small>مصممة واجهات</small></div></div>
+      <div class="member"><div class="av" style="background:#5b4a8a">س</div><div><b>سامح علي</b><small>مطوّر backend</small></div></div>
+      <div class="member"><div class="av" style="background:#7a5510">ن</div><div><b>ندى حسن</b><small>مساهمة في التوثيق</small></div></div>
+    </div>
+    <div class="card"><h4>بيانات</h4>
+      <div class="kv"><span>النوع</span><b>مشروع</b></div>
+      <div class="kv"><span>المرحلة</span><b>نسخة أولى</b></div>
+      <div class="kv"><span>المجال</span><b>أدوات مطورين</b></div>
+      <div class="kv"><span>الشكل</span><b>ويب · ساس</b></div>
+      <div class="kv"><span>مفتوح للتعاون</span><b style="color:#2f6b3f">أيوه</b></div>
+    </div>
+    <div class="card"><h4>روابط</h4>
+      <div class="kv"><span>الموقع</span><b dir="ltr">devflow.io</b></div>
+      <div class="kv"><span>الريبو</span><b dir="ltr">github.com/devflow</b></div>
+      <div class="kv"><span>الترخيص</span><b dir="ltr">MIT</b></div>
+    </div>
+    <div class="card"><h4>تقنيات</h4><div class="tags">
+      <span class="chip">Node.js</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span><span class="chip">Redis</span><span class="chip">Tailwind</span></div></div>
+  </aside>
+</div>
+</body></html>

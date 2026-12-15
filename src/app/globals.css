@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "@fontsource/noto-kufi-arabic/700.css";
+@import "@fontsource/noto-kufi-arabic/800.css";
+@import "@fontsource/noto-kufi-arabic/900.css";
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
 @import "@fontsource/ibm-plex-sans-arabic/500.css";
 @import "@fontsource/ibm-plex-sans-arabic/600.css";
@@ -6,15 +9,16 @@
 
 @theme {
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #14110f;
-  --color-ink-soft: #4a423c;
-  --color-ink-mute: #7a6f66;
-  --color-paper: #fbf7f1;
-  --color-paper-2: #f3ece2;
-  --color-line: #e2d7c7;
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
+  --color-ink: #0c0c0c;
+  --color-ink-soft: #332f29;
+  --color-ink-mute: #6b655c;
+  --color-paper: #f2efe8;
+  --color-paper-2: #e9e4d9;
+  --color-line: #ddd5c7;
   --color-sand: #efe3d0;
-  --color-clay: #b4552d;
-  --color-clay-deep: #8f3f1e;
+  --color-clay: #ff4a1c;
+  --color-clay-deep: #c1360f;
   --color-olive: #4f6b4a;
   --color-olive-soft: #e6ecdf;
   --color-gold: #c08a2e;
@@ -55,6 +59,13 @@
   ::selection {
     background: var(--color-sand);
   }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.06;
 }
 
 @utility container-page {
