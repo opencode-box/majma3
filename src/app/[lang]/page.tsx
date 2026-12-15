@@ -53,7 +53,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
     <div>
       <section className="relative isolate overflow-hidden bg-ink">
         <picture>
-          <source media="(max-width: 640px)" srcSet="/images/hero-mobile.jpg" />
+          <source media="(max-width: 1023px)" srcSet="/images/hero-mobile.jpg" />
           <img
             src="/images/hero-desktop.jpg"
             alt=""
@@ -62,14 +62,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           />
         </picture>
         <div
-          className="absolute inset-0 hidden sm:block"
+          className="absolute inset-0 hidden lg:block"
           style={{
             background:
               "linear-gradient(to left, #080605 0%, rgba(8,6,5,0.93) 11%, rgba(8,6,5,0.58) 23%, rgba(8,6,5,0.14) 33%, rgba(8,6,5,0) 43%)",
           }}
         />
-        <div className="absolute inset-0 hidden sm:block bg-[linear-gradient(to_top,rgba(8,6,5,0.72),rgba(8,6,5,0.25)_14%,transparent_30%)]" />
-        <div className="absolute inset-0 sm:hidden bg-[linear-gradient(to_top,#080605_0%,rgba(8,6,5,0.94)_38%,rgba(8,6,5,0.55)_58%,rgba(8,6,5,0.12)_82%,transparent_96%)]" />
+        <div className="absolute inset-0 hidden lg:block bg-[linear-gradient(to_top,rgba(8,6,5,0.72),rgba(8,6,5,0.25)_14%,transparent_30%)]" />
+        <div className="absolute inset-0 lg:hidden bg-[linear-gradient(to_top,#080605_0%,rgba(8,6,5,0.94)_38%,rgba(8,6,5,0.55)_58%,rgba(8,6,5,0.12)_82%,transparent_96%)]" />
         <div className="relative container-page flex min-h-[76vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[84vh]">
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
