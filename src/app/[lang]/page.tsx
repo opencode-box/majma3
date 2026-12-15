@@ -65,7 +65,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           className="absolute inset-0 hidden sm:block"
           style={{
             background:
-              "linear-gradient(to left, #080605 0%, rgba(8,6,5,0.94) 16%, rgba(8,6,5,0.62) 34%, rgba(8,6,5,0.12) 56%, rgba(8,6,5,0) 74%)",
+              "linear-gradient(to left, #080605 0%, rgba(8,6,5,0.93) 11%, rgba(8,6,5,0.58) 23%, rgba(8,6,5,0.14) 33%, rgba(8,6,5,0) 43%)",
           }}
         />
         <div className="absolute inset-0 hidden sm:block bg-[linear-gradient(to_top,rgba(8,6,5,0.72),rgba(8,6,5,0.25)_14%,transparent_30%)]" />
