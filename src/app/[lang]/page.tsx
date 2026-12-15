@@ -56,7 +56,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           src="/images/hero.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-bottom"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
         <div className="relative container-page flex min-h-[72vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[80vh]">
@@ -120,7 +120,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
       </section>
 
       <section className="container-page py-10">
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_left,transparent,black_18px,black_calc(100%-18px),transparent)]">
           {[
             ["", isAr ? "الكل" : "All"],
             ["project", isAr ? "مشاريع" : "Projects"],
