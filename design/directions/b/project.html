@@ -1,0 +1,84 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{-webkit-font-smoothing:antialiased}
+body{background:#f6f7f8;color:#0f1419;font-family:"Noto Sans Arabic", sans-serif;font-size:13px;line-height:1.6}
+.top{height:52px;display:flex;align-items:center;gap:18px;padding:0 20px;background:#fff;border-bottom:1px solid #e3e6e9;position:sticky;top:0}
+.brand{font-family:"Noto Kufi Arabic", sans-serif;font-size:16px;font-weight:800}
+.search{flex:1;max-width:380px;height:32px;border:1px solid #e3e6e9;border-radius:8px;background:#f6f7f8;display:flex;align-items:center;padding:0 10px;color:#8b949e;font-size:12.5px}
+.tabs{display:flex;gap:4px;margin-inline-start:8px}
+.tabs a{padding:6px 12px;border-radius:7px;color:#4a5560;font-size:13px;text-decoration:none}
+.tabs a.on{background:#eef1f4;color:#0f1419;font-weight:600}
+.me{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4a5560}
+.dot{width:22px;height:22px;border-radius:50%;background:#0f1419;color:#fff;display:grid;place-items:center;font-size:11px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 52px)}
+.rail{background:#fff;border-inline-start:1px solid #e3e6e9;padding:16px 14px}
+.main{padding:18px 22px;min-width:0}
+.rail h4{font-size:11px;letter-spacing:.06em;color:#8b949e;text-transform:uppercase;margin:16px 0 8px;font-family:"DejaVu Sans Mono", monospace}
+.rail h4:first-child{margin-top:0}
+.rail label{display:flex;align-items:center;gap:7px;padding:3px 0;color:#33404d;font-size:12.5px}
+.rail input{accent-color:#0f1419}
+.rail .box{width:13px;height:13px;border:1px solid #c9d1d9;border-radius:3px;display:inline-block}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar h1{font-size:19px;font-weight:700}
+.count{color:#8b949e;font-size:12.5px;font-family:"DejaVu Sans Mono", monospace}
+.bar .right{margin-inline-start:auto;display:flex;gap:8px}
+.btn{height:30px;padding:0 12px;border-radius:7px;border:1px solid #d5dae0;background:#fff;font-size:12.5px;color:#0f1419;display:inline-flex;align-items:center}
+.btn.pri{background:#0f1419;color:#fff;border-color:#0f1419}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e3e6e9;border-radius:10px;overflow:hidden}
+th{text-align:start;font-size:11px;letter-spacing:.04em;color:#8b949e;text-transform:uppercase;font-family:"DejaVu Sans Mono", monospace;padding:9px 12px;background:#fafbfc;border-bottom:1px solid #e3e6e9;font-weight:500}
+td{padding:11px 12px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .nm{font-weight:700;font-size:13.5px}
+td .tg{color:#5b6875;font-size:12px;margin-top:1px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:6px;background:#f1f3f5;color:#33404d;font-size:11.5px}
+.pill.os{background:#e8f2ea;color:#2f6b3f}
+.pill.st{background:#fdf0e3;color:#8a4b12}
+.pill.id{background:#eef0ff;color:#3b3f8f}
+.s{display:inline-flex;align-items:center;gap:6px;color:#33404d;font-size:12px}
+.s i{width:6px;height:6px;border-radius:50%;background:#2f6b3f;display:inline-block}
+.num{font-family:"DejaVu Sans Mono", monospace;font-size:12px;color:#33404d}
+.ph{padding:16px 22px;background:#fff;border-bottom:1px solid #e3e6e9}
+.ph .crumb{font-size:12px;color:#8b949e;margin-bottom:6px}
+.ph h1{font-size:22px;font-weight:700}
+.ph .sub{color:#5b6875;margin-top:3px;font-size:13px}
+.pgrid{display:grid;grid-template-columns:1fr 280px;gap:16px;padding:16px 22px}
+.panel{background:#fff;border:1px solid #e3e6e9;border-radius:10px}
+.panel h3{font-size:12.5px;padding:11px 14px;border-bottom:1px solid #eef1f4;font-weight:700}
+.panel .in{padding:12px 14px}
+.act{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #f2f4f6;font-size:12.5px;color:#33404d}
+.act:last-child{border:0}
+.act b{font-weight:700}
+.act .t{margin-inline-start:auto;color:#98a2ad;font-family:"DejaVu Sans Mono", monospace;font-size:11px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f2f4f6;font-size:12.5px}
+.kv:last-child{border:0}
+.kv span{color:#8b949e}
+</style></head><body>
+    <div class="top"><div class="brand">مَجمَع</div><div class="search">ابحث…</div>
+      <div class="tabs"><a class="on">المشاريع</a><a>الأفكار</a><a>مفتوح المصدر</a><a>الناس</a></div>
+      <div class="me"><div class="dot">ل</div></div></div>
+    <div class="ph"><div class="crumb">المشاريع / DevFlow</div>
+      <h1>DevFlow</h1><div class="sub">بيئة تطوير سحابية جاهزة في ثانية</div></div>
+    <div class="pgrid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel"><h3>الفرص المفتوحة · 1</h3><div class="in" style="padding:0">
+          <table><thead><tr><th>الدور</th><th>الالتزام</th><th>المقابل</th><th>الأماكن</th></tr></thead><tbody><tr><td><div class="nm">مطور backend</div><div class="tg">محتاجين حد يشتغل معانا على الجزء ده بشكل منتظم، والتفاصيل بتتظبط في أول مكالمة.…</div></td>
+        <td><span class="pill">بارت تايم</span></td>
+        <td><span class="pill st">مدفوع · ٣٠٠٠–٥٠٠٠</span></td>
+        <td class="num">0/1</td></tr></tbody></table></div></div>
+        <div class="panel"><h3>النشاط</h3><div class="in"><div class="act"><span>•</span><div><b>أمثلة مَجمَع</b> انضم للفريق</div><span class="t">2d</span></div><div class="act"><span>•</span><div><b><span dir="ltr">@devflow</span></b> فتح فرصة: مطور backend</div><span class="t">3d</span></div></div></div>
+        <div class="panel"><h3>التحديثات</h3><div class="in">
+          <div class="act"><div><b>انتقلنا للحاويات الخفيفة</b><br><span style="color:#5b6875">البيئة بقت بتفتح في ٠.٨ ثانية بدل ٤ ثواني.</span></div><span class="t">2d</span></div>
+          <div class="act"><div><b>أول ١٠٠ مستخدم تجريبي</b><br><span style="color:#5b6875">وصلنا للرقم ده الأسبوع اللي فات، وشكرًا لكل واحد جرّب.</span></div><span class="t">1w</span></div>
+        </div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel"><h3>بيانات</h3><div class="in">
+          <div class="kv"><span>النوع</span><b>مشروع</b></div>
+          <div class="kv"><span>المرحلة</span><b>نسخة أولى</b></div>
+          <div class="kv"><span>المجال</span><b>أدوات مطورين</b></div>
+          <div class="kv"><span>الصاحب</span><b><span dir="ltr">@majma3_examples</span></b></div>
+          <div class="kv"><span>مشاهدات</span><b class="num">24</b></div></div></div>
+        <div class="panel"><h3>الفريق · 1</h3><div class="in">
+          <div class="kv"><span>صاحب المشروع</span><b><span dir="ltr">@majma3_examples</span></b></div></div></div>
+        <div class="panel"><div class="in"><span class="btn pri" style="width:100%;justify-content:center">قدّم على فرصة</span></div></div>
+      </div>
+    </div></body></html>
