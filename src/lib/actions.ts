@@ -14,6 +14,14 @@ import {
 } from "./auth";
 import { makeSlug } from "./text";
 import { rateLimit } from "./rate";
+import { requireMember } from "./authz";
+import { parse, formObject, signUpSchema, signInSchema, profileSchema, projectSchema, opportunitySchema, applicationSchema, listingSchema, reportSchema, updateSchema } from "./schemas";
+import { headers } from "next/headers";
+
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+}
 
 const RESERVED = new Set(["admin","api","settings","u","projects","ideas","open-source","startups","people","explore","collaboration","login","signup","verify","onboarding","dashboard","notifications","en","ar","healthz","about","terms","privacy","categories","skills","majma3","support"]);
 
@@ -22,13 +30,12 @@ function fd(form: FormData, key: string): string {
 }
 
 export async function signUp(form: FormData) {
-  const email = fd(form, "email").toLowerCase();
-  const password = fd(form, "password");
   const lang = fd(form, "lang") || "ar";
-  const errors: string[] = [];
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errors.push(lang === "ar" ? "الإيميل مش صح" : "Enter a valid email");
-  if (password.length < 10) errors.push(lang === "ar" ? "كلمة السر ١٠ حروف على الأقل" : "Password must be 10+ characters");
-  if (errors.length) redirect(`/signup?error=${encodeURIComponent(errors.join(" · "))}`);
+  const parsed = parse(signUpSchema, formObject(form));
+  if (!parsed.ok) redirect(`/signup?error=${encodeURIComponent(parsed.message)}`);
+  const { email, password } = parsed.data;
+  const ip = await clientIp();
+  if (!(await rateLimit("signup:ip", ip, 10, 3600))) redirect(`/signup?error=${encodeURIComponent("محاولات كتير من نفس الجهاز، جرّب بعد شوية")}`);
   if (!(await rateLimit("signup", email, 5, 3600))) redirect(`/signup?error=${encodeURIComponent(lang === "ar" ? "محاولات كتير، جرّب بعد شوية" : "Too many attempts")}`);
 
   const existing = await one(`select id from app_users where email = $1`, [email]);
@@ -51,9 +58,10 @@ export async function signUp(form: FormData) {
 }
 
 export async function signIn(form: FormData) {
-  const email = fd(form, "email").toLowerCase();
-  const password = fd(form, "password");
   const lang = fd(form, "lang") || "ar";
+  const parsedIn = parse(signInSchema, formObject(form));
+  if (!parsedIn.ok) redirect(`/login?error=${encodeURIComponent(parsedIn.message)}`);
+  const { email, password } = parsedIn.data;
   if (!(await rateLimit("signin", email, 5, 600))) {
     redirect(`/login?error=${encodeURIComponent(lang === "ar" ? "محاولات كتير. جرّب بعد ١٥ دقيقة." : "Too many attempts. Try again in 15 minutes.")}`);
   }
@@ -66,8 +74,21 @@ export async function signIn(form: FormData) {
   }
   const ok = user ? await verifyPassword(password, user.password_hash) : false;
   if (!ok) {
+    if (user) {
+      const row = await one<{ failed_signins: number }>(
+        `update app_users set failed_signins = failed_signins + 1,
+           locked_until = case when failed_signins + 1 >= 5 then now() + interval '15 minutes' else locked_until end
+         where id = $1 returning failed_signins`,
+        [user.id]
+      );
+      if ((row?.failed_signins ?? 0) >= 5) {
+        redirect(`/login?error=${encodeURIComponent("قفلنا الحساب ١٥ دقيقة بعد ٥ محاولات غلط")}`);
+      }
+    }
     redirect(`/login?error=${encodeURIComponent(lang === "ar" ? "الإيميل أو كلمة السر غلط" : "Wrong email or password")}`);
   }
+  await q(`update app_users set failed_signins = 0, locked_until = null where id = $1`, [user!.id]);
+  await q(`delete from sessions where expires_at < now()`);
   await createSession(user!.id);
   const profile = await one<{ is_complete: boolean }>(`select is_complete from profiles where id = $1`, [user!.id]);
   redirect(profile?.is_complete ? "/dashboard" : "/onboarding");
@@ -91,10 +112,19 @@ export async function verifyEmail(form: FormData) {
 
 export async function saveProfile(form: FormData) {
   const user = await requireUser();
-  const handle = fd(form, "handle").toLowerCase();
   const lang = fd(form, "lang") || "ar";
-  if (!/^[a-z0-9_]{3,30}$/.test(handle) || RESERVED.has(handle)) {
-    redirect(`/onboarding?error=${encodeURIComponent(lang === "ar" ? "اسم المستخدم لازم ٣–٣٠ حرف إنجليزي صغير أو رقم أو _" : "Handle must be 3-30 chars of a-z0-9_")}`);
+  const obj = formObject(form);
+  const parsedProfile = parse(profileSchema, {
+    ...obj,
+    handle: String(obj.handle ?? "").toLowerCase(),
+    skills: form.getAll("skills").map(String),
+    goals: form.getAll("goals").map(String),
+    open_to_collab: form.get("open_to_collab") === "on",
+  });
+  if (!parsedProfile.ok) redirect(`/onboarding?error=${encodeURIComponent(parsedProfile.message)}`);
+  const handle = parsedProfile.data.handle;
+  if (RESERVED.has(handle)) {
+    redirect(`/onboarding?error=${encodeURIComponent("الاسم ده محجوز، اختار غيره")}`);
   }
   const taken = await one(`select id from profiles where handle = $1 and id <> $2`, [handle, user.id]);
   if (taken) redirect(`/onboarding?error=${encodeURIComponent(lang === "ar" ? "الاسم ده محجوز" : "That handle is taken")}`);
@@ -127,19 +157,19 @@ export async function saveProfile(form: FormData) {
 }
 
 async function ownedProject(id: string) {
-  const user = await requireUser();
-  const project = await one<any>(`select * from projects where id = $1`, [id]);
-  if (!project) redirect("/dashboard");
-  const member = await one(`select role from project_members where project_id = $1 and profile_id = $2`, [id, user.id]);
-  if (project.owner_id !== user.id && !member) redirect("/dashboard");
-  return { user, project, isOwner: project.owner_id === user.id };
+  // Authorisation is decided in src/lib/authz.ts: owner or member, else 404.
+  const { user, project, isOwner } = await requireMember(id);
+  return { user, project, isOwner };
 }
 
 export async function createProject(form: FormData) {
   const user = await requireUser();
-  const name = fd(form, "name");
-  const kind = fd(form, "kind") || "project";
-  if (name.length < 2) redirect(`/projects/new?error=${encodeURIComponent("اكتب اسم المشروع")}`);
+  const objP = formObject(form);
+  const parsedProject = parse(projectSchema, { ...objP, tags: form.getAll("tags").map(String) });
+  if (!parsedProject.ok) redirect(`/projects/new?error=${encodeURIComponent(parsedProject.message)}`);
+  const name = parsedProject.data.name;
+  const kind = parsedProject.data.kind;
+  if (!(await rateLimit("project:create", user.id, 20, 86400))) redirect(`/projects/new?error=${encodeURIComponent("وصلت لحد المشاريع اليومي")}`);
   let slug = makeSlug(name);
   if (await one(`select 1 from projects where slug = $1`, [slug])) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
   const project = await one<{ id: string }>(
@@ -209,6 +239,9 @@ export async function publishProject(form: FormData) {
   if (!project.description || project.description.length < 50) missing.push("description");
   if (project.kind === "open_source" && (!project.repo_url || !project.license)) missing.push("repo+license");
   if (missing.length) redirect(`/dashboard?error=${encodeURIComponent("ناقص: " + missing.join(", "))}`);
+  if (!(await rateLimit("project:publish", isOwner ? project.owner_id : "x", 30, 86400))) {
+    redirect(`/dashboard?error=${encodeURIComponent("نشر كتير في وقت قصير، جرّب بعد شوية")}`);
+  }
   await q(`update projects set status='published', published_at = coalesce(published_at, now()), updated_at = now() where id=$1`, [id]);
   revalidatePath("/explore");
   redirect(`/dashboard?published=${id}`);
@@ -234,11 +267,12 @@ export async function createOpportunity(form: FormData) {
   const id = fd(form, "project_id");
   const { isOwner } = await ownedProject(id);
   if (!isOwner) redirect("/dashboard");
-  const compensation = fd(form, "compensation") || "open_to_discussion";
-  const details = fd(form, "compensation_details");
-  if ((compensation === "paid" || compensation === "equity") && !details) {
-    redirect(`/projects/${id}/opportunities?error=${encodeURIComponent("المقابل المدفوع أو الحصة لازم يتحدد")}`);
+  const parsedOpp = parse(opportunitySchema, { ...formObject(form), project_id: id });
+  if (!parsedOpp.ok) {
+    redirect(`/projects/${id}/opportunities?error=${encodeURIComponent(parsedOpp.message)}`);
   }
+  const compensation = parsedOpp.data.compensation;
+  const details = parsedOpp.data.compensation_details ?? "";
   await q(
     `insert into opportunities (project_id, created_by, role_title, kind, description, commitment, compensation, compensation_details, positions_total)
      values ($1,$2,$3,$4::opportunity_kind,$5,$6::commitment,$7::compensation,$8,$9)`,
@@ -260,11 +294,12 @@ export async function closeOpportunity(form: FormData) {
 export async function applyToOpportunity(form: FormData) {
   const user = await requireUser();
   const opportunityId = fd(form, "opportunity_id");
-  const message = fd(form, "message");
+  const parsedApp = parse(applicationSchema, { opportunity_id: opportunityId, message: fd(form, "message") });
   const back = `/opportunity/${opportunityId}`;
-  if (message.length < 50 || message.length > 1500) {
-    redirect(`${back}?error=${encodeURIComponent("الرسالة لازم تكون بين ٥٠ و ١٥٠٠ حرف")}`);
+  if (!parsedApp.ok) {
+    redirect(`${back}?error=${encodeURIComponent(parsedApp.message)}`);
   }
+  const message = parsedApp.data.message;
   const opp = await one<any>(`select o.*, p.slug from opportunities o join projects p on p.id = o.project_id where o.id = $1`, [opportunityId]);
   if (!opp || opp.status !== "open") redirect(`/explore?error=${encodeURIComponent("الفرصة دي مقفولة")}`);
   if (opp.created_by === user.id) redirect(`${back}?error=${encodeURIComponent("مش هينفع تقدّم على مشروعك")}`);
@@ -430,4 +465,15 @@ export async function deleteAccount() {
   await q(`update app_users set email = concat('deleted+', id, '@majma3.local') where id=$1`, [user.id]);
   await destroySession();
   redirect("/");
+}
+
+export async function resendVerification(form: FormData) {
+  const user = await requireUser();
+  const lang = fd(form, "lang") || "ar";
+  if (!(await rateLimit("verify:resend", user.id, 3, 3600))) {
+    redirect(`/verify?error=${encodeURIComponent("استنى شوية قبل ما تطلب لينك جديد")}`);
+  }
+  const token = randomToken(24);
+  await q(`update app_users set verify_token = $2, verify_token_expires_at = now() + interval '24 hours' where id = $1`, [user.id, token]);
+  redirect(`/verify?token=${token}&new=1`);
 }
