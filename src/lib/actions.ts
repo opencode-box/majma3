@@ -308,14 +308,14 @@ export async function decideApplication(form: FormData) {
     );
     await q(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-       values ($1,'application_accepted',(select owner_id from projects where id=$2),'project',$2, jsonb_build_object('project', $3))`,
+       values ($1,'application_accepted',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3))`,
       [app.applicant_id, app.project_id, app.project_name]
     );
   } else {
     await q(`update applications set status='rejected', decided_by=$2, decided_at=now() where id=$1`, [id, (await requireUser()).id]);
     await q(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-       values ($1,'application_rejected',(select owner_id from projects where id=$2),'project',$2, jsonb_build_object('project', $3))`,
+       values ($1,'application_rejected',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3))`,
       [app.applicant_id, app.project_id, app.project_name]
     );
   }
@@ -389,7 +389,7 @@ export async function removeMember(form: FormData) {
   const profileId = fd(form, "profile_id");
   await q(`delete from project_members where project_id=$1 and profile_id=$2 and role='member'`, [id, profileId]);
   await q(
-    `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data) values ($1,'member_removed',(select owner_id from projects where id=$2),'project',$2,'{}')`,
+    `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data) values ($1,'member_removed',(select owner_id from projects where id=$2::uuid),'project',$2::text,'{}')`,
     [profileId, id]
   );
   redirect(`/projects/${id}/applications`);

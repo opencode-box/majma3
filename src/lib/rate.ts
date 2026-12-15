@@ -5,8 +5,8 @@ export async function rateLimit(action: string, identifier: string, limit: numbe
   const row = await one<{ count: number; window_start: string }>(
     `insert into rate_limits (bucket, window_start, count) values ($1, now(), 1)
      on conflict (bucket) do update set
-       count = case when rate_limits.window_start < now() - ($3 || ' seconds')::interval then 1 else rate_limits.count + 1 end,
-       window_start = case when rate_limits.window_start < now() - ($3 || ' seconds')::interval then now() else rate_limits.window_start end
+       count = case when rate_limits.window_start < now() - ($2 || ' seconds')::interval then 1 else rate_limits.count + 1 end,
+       window_start = case when rate_limits.window_start < now() - ($2 || ' seconds')::interval then now() else rate_limits.window_start end
      returning count, window_start`,
     [bucket, String(windowSeconds)]
   );
