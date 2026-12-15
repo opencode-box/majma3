@@ -56,10 +56,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           src="/images/hero.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_35%]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/25" />
-        <div className="relative container-page flex min-h-[78vh] flex-col justify-end pb-14 pt-24 text-white lg:min-h-[80vh]">
+        <div className="relative container-page flex min-h-[72vh] flex-col justify-end pb-12 pt-24 text-white lg:min-h-[80vh]">
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
             {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
