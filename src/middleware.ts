@@ -10,6 +10,10 @@ export function middleware(req: NextRequest) {
     pathname.startsWith("/healthz") ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/icon.svg" ||
+    pathname === "/apple-icon.png" ||
+    pathname === "/opengraph-image" ||
     PUBLIC_FILE.test(pathname)
   ) {
     return NextResponse.next();

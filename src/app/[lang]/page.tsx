@@ -51,43 +51,70 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
 
   return (
     <div>
-      <section className="bg-ink text-white">
-        <div className="container-page pt-14 pb-0">
-          <p className="font-mono text-[11px] tracking-[0.22em] text-[#a8a29a] uppercase">
-            {isAr ? "مَجمَع · مجتمع من اللي بيبنوا" : "Majma3 · a community of builders"}
-          </p>
-          <h1 className="display mt-4 text-[clamp(2.6rem,6.4vw,5.4rem)] max-w-[16ch]">
-            {isAr ? (
-              <>المشروع <span className="text-clay">هو البطل</span>، مش البروفايل.</>
-            ) : (
-              <>The project <span className="text-clay">is the star</span>, not the profile.</>
-            )}
-          </h1>
-          <p className="mt-5 max-w-[52ch] text-[1.0625rem] leading-[1.85] text-[#d6d0c6]">
-            {isAr
-              ? "اعرض اللي بتبنيه، قول محتاج إيه بالظبط، ولاقي الناس اللي تكمّله. مشروع، فكرة، ريبو مفتوح المصدر، أو ستارت أب: كل واحد له صفحة، وكل صفحة بتقول محتاجتها."
-              : "Show what you are building, state exactly what it needs, and find the people who complete it. A project, an idea, an open source repo or a startup: each gets a page, and each page says what it needs."}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3 pb-12">
-            <Link href={lp(lang, "/explore")} className="btn btn-primary">
-              {isAr ? "استكشف المشاريع" : "Explore projects"}
-            </Link>
-            <Link href={lp(lang, "/projects/new")} className="btn btn-ghost border-white/25 bg-transparent text-white hover:bg-white/10">
-              {isAr ? "أضف مشروعك" : "Add your project"}
-            </Link>
+      <section className="bg-[#f6f3ec]">
+        <div className="container-page pt-10 pb-8 lg:pt-16 lg:pb-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft ring-1 ring-black/[0.06]">
+              <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
+              {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
+            </span>
+            <h1 className="display mt-5 text-[clamp(2.5rem,5.4vw,4.6rem)] leading-[1.04]">
+              {isAr ? (
+                <>
+                  المشروع <span className="text-clay">هو البطل</span>
+                  <br />مش البروفايل.
+                </>
+              ) : (
+                <>
+                  The project <span className="text-clay">is the star</span>
+                  <br />not the profile.
+                </>
+              )}
+            </h1>
+            <p className="mt-4 max-w-[46ch] text-[0.98rem] leading-[1.85] text-ink-soft">
+              {isAr
+                ? "اعرض اللي بتبنيه، قول محتاج إيه بالظبط، ولاقي اللي يكمّله."
+                : "Show what you are building, say exactly what it needs, and find who completes it."}
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href={lp(lang, "/explore")} className="inline-flex h-12 items-center justify-center rounded-full bg-clay px-7 text-[15px] font-bold text-[#180a05] shadow-[0_10px_24px_-12px_rgba(255,74,28,0.7)] transition hover:bg-[#e63f12] active:translate-y-px">
+                {isAr ? "استكشف المشاريع" : "Explore projects"}
+              </Link>
+              <Link href={lp(lang, "/projects/new")} className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-semibold text-ink ring-1 ring-black/[0.08] transition hover:ring-black/25">
+                {isAr ? "أضف مشروعك" : "Add your project"}
+              </Link>
+            </div>
+            <p className="mt-4 text-[12.5px] text-ink-mute">
+              {isAr ? "مجاني بالكامل في النسخة الأولى · بدون بطاقة" : "Free in v1 · no card"}
+            </p>
+          </div>
+          <div className="relative overflow-hidden rounded-[26px] bg-ink shadow-[0_2px_6px_rgba(12,12,12,0.08),0_28px_60px_-30px_rgba(12,12,12,0.6)]">
+            <CoverArt slug="devflow-cover" hasOpenRole className="h-[260px] w-full lg:h-[380px]" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-[11px] text-white/60">{isAr ? "أحدث مشروع منشور" : "Latest published project"}</p>
+                  <p className="mt-1 text-lg font-bold text-white">{projects[0]?.name ?? "DevFlow"}</p>
+                  <p className="text-[12.5px] text-white/70 line-clamp-1">{projects[0]?.tagline ?? ""}</p>
+                </div>
+                <Link href={lp(lang, `/${SEGMENT[projects[0]?.kind ?? "project"]}/${projects[0]?.slug ?? ""}`)} className="shrink-0 rounded-full bg-white/95 px-4 py-2 text-[12.5px] font-bold text-ink">
+                  {isAr ? "افتح" : "Open"}
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="border-t border-white/15">
-          <div className="container-page grid grid-cols-2 sm:grid-cols-4 divide-x divide-white/10 [direction:rtl]">
+        <div className="container-page">
+          <div className="grid grid-cols-2 gap-3 pb-8 sm:grid-cols-4">
             {[
-              [counts?.projects ?? 0, isAr ? "مشروع منشور" : "published projects"],
+              [counts?.projects ?? 0, isAr ? "مشروع منشور" : "published"],
               [counts?.roles ?? 0, isAr ? "فرصة مفتوحة" : "open roles"],
               [counts?.oss ?? 0, isAr ? "مفتوح المصدر" : "open source"],
-              [counts?.ideas ?? 0, isAr ? "فكرة تنتظر رأيك" : "ideas waiting"],
+              [counts?.ideas ?? 0, isAr ? "فكرة تنتظر رأيك" : "ideas"],
             ].map(([n, label], i) => (
-              <div key={i} className="py-5 ps-0 pe-6 first:ps-0">
-                <b className="block font-display text-2xl font-extrabold">{Number(n).toLocaleString(isAr ? "ar-EG" : "en-GB")}</b>
-                <span className="text-[11.5px] text-[#8f8a80]">{label as string}</span>
+              <div key={i} className="rounded-2xl bg-white px-4 py-3 ring-1 ring-black/[0.05]">
+                <b className="block font-display text-xl font-extrabold">{Number(n).toLocaleString(isAr ? "ar-EG" : "en-GB")}</b>
+                <span className="text-[11.5px] text-ink-mute">{label as string}</span>
               </div>
             ))}
           </div>
@@ -126,7 +153,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           {projects.map((p) => (
             <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl bg-[#fffdf9] shadow-[0_1px_2px_rgba(12,12,12,0.05),0_12px_32px_-20px_rgba(12,12,12,0.45)] ring-1 ring-black/[0.04] transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(12,12,12,0.06),0_18px_40px_-20px_rgba(12,12,12,0.5)]">
               <Link href={lp(lang, `/${SEGMENT[p.kind]}/${p.slug}`)} className="block">
-                <CoverArt slug={p.slug} hasOpenRole={p.open_roles > 0} className="h-40 w-full" />
+                <CoverArt slug={p.slug} hasOpenRole={p.open_roles > 0} className="h-44 w-full" />
               </Link>
               <div className="p-5 flex flex-col flex-1">
                 <div className="flex items-center gap-2 text-[11px] text-ink-mute">
