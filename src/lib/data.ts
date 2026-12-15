@@ -192,3 +192,29 @@ export async function peopleList(f: { q?: string; skill?: string; open?: boolean
     params
   );
 }
+
+export async function projectActivity(projectId: string) {
+  return q<any>(
+    `select 'update'::text as kind, u.created_at as at, u.title as label, pr.handle, u.id::text as ref
+       from project_updates u join profiles pr on pr.id = u.author_id where u.project_id = $1
+     union all
+     select 'member'::text, m.joined_at, coalesce(m.role_title, ''), pr.handle, m.profile_id::text
+       from project_members m join profiles pr on pr.id = m.profile_id where m.project_id = $1
+     union all
+     select 'role'::text, o.created_at, o.role_title, pr.handle, o.id::text
+       from opportunities o join profiles pr on pr.id = o.created_by where o.project_id = $1
+     union all
+     select 'role_closed'::text, o.closed_at, o.role_title, pr.handle, o.id::text
+       from opportunities o join profiles pr on pr.id = o.created_by where o.project_id = $1 and o.closed_at is not null
+     order by at desc
+     limit 40`,
+    [projectId]
+  );
+}
+
+export async function myOwnedProjects(profileId: string) {
+  return q<{ id: string; name: string; kind: string }>(
+    `select id, name, kind from projects where owner_id = $1 and status = 'published' order by updated_at desc`,
+    [profileId]
+  );
+}

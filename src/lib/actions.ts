@@ -14,7 +14,7 @@ import {
 } from "./auth";
 import { makeSlug } from "./text";
 import { rateLimit } from "./rate";
-import { requireMember } from "./authz";
+import { requireMember, requireOwner } from "./authz";
 import { parse, formObject, signUpSchema, signInSchema, profileSchema, projectSchema, opportunitySchema, applicationSchema, listingSchema, reportSchema, updateSchema } from "./schemas";
 import { headers } from "next/headers";
 
@@ -476,4 +476,93 @@ export async function resendVerification(form: FormData) {
   const token = randomToken(24);
   await q(`update app_users set verify_token = $2, verify_token_expires_at = now() + interval '24 hours' where id = $1`, [user.id, token]);
   redirect(`/verify?token=${token}&new=1`);
+}
+
+export async function invitePerson(form: FormData) {
+  const user = await requireUser();
+  const projectId = fd(form, "project_id");
+  const inviteeId = fd(form, "invitee_id");
+  const back = fd(form, "back") || "/people";
+  const { project } = await requireOwner(projectId);
+  if (inviteeId === user.id) redirect(`${back}?error=${encodeURIComponent("مش هتعزم نفسك")}`);
+  if (!(await rateLimit("invite", user.id, 20, 86400))) {
+    redirect(`${back}?error=${encodeURIComponent("عزمت كتير في وقت قصير، جرّب بكرة")}`);
+  }
+  const already = await one(`select 1 from project_members where project_id = $1 and profile_id = $2`, [projectId, inviteeId]);
+  if (already) redirect(`${back}?error=${encodeURIComponent("الشخص ده عضو في المشروع بالفعل")}`);
+  const invitee = await one<{ handle: string }>(`select handle from profiles where id = $1 and status = 'active'`, [inviteeId]);
+  if (!invitee) redirect(`${back}?error=${encodeURIComponent("مفيش بروفايل بالمعرّف ده")}`);
+  const inserted = await one<{ id: string }>(
+    `insert into invitations (project_id, inviter_id, invitee_id, role_title, message)
+     values ($1,$2,$3,$4,$5)
+     on conflict (project_id, invitee_id) where status = 'pending' do nothing
+     returning id`,
+    [projectId, user.id, inviteeId, fd(form, "role_title") || null, fd(form, "message") || null]
+  );
+  if (!inserted) redirect(`${back}?error=${encodeURIComponent("فيه دعوة مفتوحة للشخص ده بالفعل")}`);
+  await q(
+    `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
+     values ($1,'invitation_received',$2,'project',$3, jsonb_build_object('project',$4))`,
+    [inviteeId, user.id, projectId, project.name]
+  );
+  redirect(`${back}?invited=1`);
+}
+
+export async function respondInvitation(form: FormData) {
+  const user = await requireUser();
+  const id = fd(form, "id");
+  const decision = fd(form, "decision");
+  const inv = await one<any>(
+    `select i.*, p.name as project_name, p.owner_id from invitations i join projects p on p.id = i.project_id
+      where i.id = $1 and i.invitee_id = $2 and i.status = 'pending'`,
+    [id, user.id]
+  );
+  if (!inv) redirect("/dashboard");
+  if (decision === "accept") {
+    await q(`update invitations set status = 'accepted' where id = $1`, [id]);
+    await q(
+      `insert into project_members (project_id, profile_id, role, role_title) values ($1,$2,'member',$3)
+       on conflict (project_id, profile_id) do nothing`,
+      [inv.project_id, user.id, inv.role_title]
+    );
+    await q(`update projects set updated_at = now() where id = $1`, [inv.project_id]);
+    await q(
+      `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
+       values ($1,'invitation_accepted',$2,'project',$3, jsonb_build_object('project',$4))`,
+      [inv.owner_id, user.id, inv.project_id, inv.project_name]
+    );
+  } else {
+    await q(`update invitations set status = 'declined' where id = $1`, [id]);
+    await q(
+      `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
+       values ($1,'invitation_declined',$2,'project',$3, jsonb_build_object('project',$4))`,
+      [inv.owner_id, user.id, inv.project_id, inv.project_name]
+    );
+  }
+  redirect("/dashboard");
+}
+
+export async function updateMemberRole(form: FormData) {
+  const projectId = fd(form, "project_id");
+  const { isOwner } = await ownedProject(projectId);
+  if (!isOwner) redirect("/dashboard");
+  const profileId = fd(form, "profile_id");
+  await q(`update project_members set role_title = $3 where project_id = $1 and profile_id = $2 and role = 'member'`, [
+    projectId,
+    profileId,
+    fd(form, "role_title").slice(0, 80) || null,
+  ]);
+  await q(
+    `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
+     values ($1,'role_changed',$2,'project',$3, jsonb_build_object('role',$4))`,
+    [profileId, (await requireUser()).id, projectId, fd(form, "role_title").slice(0, 80)]
+  );
+  redirect(`/projects/${projectId}/applications`);
+}
+
+export async function closeListing(form: FormData) {
+  const user = await requireUser();
+  const id = fd(form, "id");
+  await q(`update collaboration_listings set status = 'closed' where id = $1 and profile_id = $2`, [id, user.id]);
+  redirect("/collaboration");
 }

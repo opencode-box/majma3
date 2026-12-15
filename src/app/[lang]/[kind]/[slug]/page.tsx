@@ -5,13 +5,13 @@ import { getDict, lp, type Locale } from "../../../../lib/i18n";
 import { currentUser } from "../../../../lib/auth";
 import {
   myApplicationFor,
+  projectActivity,
   projectBySlug,
   projectMembers,
   projectOpportunities,
   projectTags,
-  projectUpdates,
 } from "../../../../lib/data";
-import { one } from "../../../../lib/db";
+import { one, q } from "../../../../lib/db";
 import { formatDate, renderMarkdownLite, timeAgo } from "../../../../lib/text";
 import { followProject, postUpdate, reportContent } from "../../../../lib/actions";
 
@@ -81,12 +81,15 @@ export default async function ProjectPage({
   if (p.status !== "published" && !isMember) notFound();
   if (expectedKind !== p.kind) redirect(`/${KIND_TO_SEGMENT[p.kind]}/${p.slug}`);
 
-  const [tags, members, opportunities, updates] = await Promise.all([
+  const [tags, members, opportunities, activity] = await Promise.all([
     projectTags(p.id),
     projectMembers(p.id),
     projectOpportunities(p.id),
-    projectUpdates(p.id),
+    projectActivity(p.id),
   ]);
+  if (p.status === "published") {
+    await q(`update projects set view_count = view_count + 1 where id = $1`, [p.id]);
+  }
   const openOpps = opportunities.filter((o: any) => o.status === "open");
   const myApps: Record<string, any> = {};
   if (user) {
@@ -192,26 +195,33 @@ export default async function ProjectPage({
 
           <section className="mt-10 border-t border-line pt-6">
             <h2 className="text-xl font-semibold mb-3">{t.updates}</h2>
-            {updates.length === 0 ? (
-              <p className="text-ink-mute text-sm">{t.noUpdates}</p>
-            ) : (
-              <ul className="space-y-4">
-                {updates.map((u: any) => (
-                  <li key={u.id} className="border-s-2 border-line ps-4">
-                    <p className="font-semibold">{u.title}</p>
-                    <p className="text-xs text-ink-mute mb-1">{u.display_name ?? u.handle} · {timeAgo(u.created_at, lang)}</p>
-                    <p className="text-ink-soft text-[0.95rem] whitespace-pre-line">{u.body}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
             {isMember && (
-              <form action={postUpdate} className="mt-6 card p-4 space-y-2">
+              <form action={postUpdate} className="card p-4 space-y-2 mb-5">
                 <input type="hidden" name="project_id" value={p.id} />
                 <input name="title" required className="field" placeholder={lang === "ar" ? "عنوان التحديث" : "Update title"} />
                 <textarea name="body" required rows={3} className="field" placeholder={lang === "ar" ? "إيه اللي اتغير؟" : "What changed?"} />
                 <button className="btn btn-primary text-sm">{lang === "ar" ? "انشر التحديث" : "Post update"}</button>
               </form>
+            )}
+            {activity.length === 0 ? (
+              <p className="text-ink-mute text-sm">{t.noUpdates}</p>
+            ) : (
+              <ol className="space-y-4">
+                {activity.map((a: any, i: number) => (
+                  <li key={`${a.kind}-${a.ref}-${i}`} className="flex gap-3">
+                    <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${a.kind === "update" ? "bg-clay" : a.kind === "member" ? "bg-olive" : "bg-gold"}`} aria-hidden />
+                    <div>
+                      <p className="text-[0.95rem]">
+                        {a.kind === "update" && (lang === "ar" ? `تحديث: ${a.label}` : `Update: ${a.label}`)}
+                        {a.kind === "member" && (lang === "ar" ? `انضم ${a.handle} للفريق${a.label ? ` · ${a.label}` : ""}` : `${a.handle} joined the team${a.label ? ` · ${a.label}` : ""}`)}
+                        {a.kind === "role" && (lang === "ar" ? `فتح فرصة: ${a.label}` : `Opened a role: ${a.label}`)}
+                        {a.kind === "role_closed" && (lang === "ar" ? `الفرصة اكتملت: ${a.label}` : `Role filled: ${a.label}`)}
+                      </p>
+                      <p className="text-xs text-ink-mute">{timeAgo(a.at, lang)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             )}
           </section>
         </div>

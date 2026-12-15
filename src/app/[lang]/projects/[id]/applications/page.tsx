@@ -5,7 +5,7 @@ import { currentUser } from "../../../../../lib/auth";
 import { projectById } from "../../../../../lib/data";
 import { q } from "../../../../../lib/db";
 import { timeAgo } from "../../../../../lib/text";
-import { decideApplication, removeMember } from "../../../../../lib/actions";
+import { decideApplication, removeMember, updateMemberRole } from "../../../../../lib/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -75,11 +75,19 @@ export default async function Applications({
             <Link href={lp(lang, `/u/${m.handle}`)} className="font-semibold hover:text-clay-deep">{m.display_name || `@${m.handle}`}</Link>
             <span className="chip">{m.role === "owner" ? (lang === "ar" ? "صاحب المشروع" : "Owner") : m.role_title || (lang === "ar" ? "عضو" : "Member")}</span>
             {m.role === "member" && (
-              <form action={removeMember} className="ms-auto">
-                <input type="hidden" name="project_id" value={id} />
-                <input type="hidden" name="profile_id" value={m.profile_id} />
-                <button className="btn btn-ghost text-xs">{lang === "ar" ? "شيله" : "Remove"}</button>
-              </form>
+              <div className="ms-auto flex items-center gap-2">
+                <form action={updateMemberRole} className="flex items-center gap-1">
+                  <input type="hidden" name="project_id" value={id} />
+                  <input type="hidden" name="profile_id" value={m.profile_id} />
+                  <input name="role_title" defaultValue={m.role_title ?? ""} placeholder={lang === "ar" ? "اسم الدور" : "Role title"} className="field text-xs w-40 py-1" />
+                  <button className="btn btn-ghost text-xs">{lang === "ar" ? "حدّث الدور" : "Update role"}</button>
+                </form>
+                <form action={removeMember}>
+                  <input type="hidden" name="project_id" value={id} />
+                  <input type="hidden" name="profile_id" value={m.profile_id} />
+                  <button className="btn btn-ghost text-xs">{lang === "ar" ? "شيله" : "Remove"}</button>
+                </form>
+              </div>
             )}
           </div>
         ))}
