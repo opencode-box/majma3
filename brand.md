@@ -99,9 +99,9 @@ Run on the rendered screens, not on intent.
   keeping every other control neutral.
 - **C — الصوت العالي.** The closest to the reference he sent, and the one that breaks its own rule
   most often: accent appears on the hero kicker, the card index numbers, the section numbers and the
-  apply button in the same screen. **Fix, already applied to the direction files:** kickers and
-  index numbers go `--muted`, and the accent is left on the hero phrase, the open-role panel and the
-  apply action only. Grey on black (#8f8a80 on #0c0c0c) measures 4.4:1 and must not be used below
+  apply button in the same screen. **Fix, applied to the direction files:** kickers and index numbers go `--muted`; the accent is
+  left on the hero phrase, the title of the open-role panel, and the apply action. The panel itself
+  sits on the neutral surface, because an accent block carrying prose is a defect by these rules. Grey on black (#8f8a80 on #0c0c0c) measures 4.4:1 and must not be used below
   16px; raise it to #a8a29a for body-size text.
 
 The last item is the point of this file: C is the direction he is most likely to pick, and it is the
