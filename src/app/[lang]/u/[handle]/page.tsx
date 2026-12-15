@@ -5,6 +5,7 @@ import { getDict, lp, type Locale } from "../../../../lib/i18n";
 import { q, one } from "../../../../lib/db";
 import { currentUser } from "../../../../lib/auth";
 import { ProjectCard } from "../../../../components/project-card";
+import { signOut } from "../../../../lib/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,27 @@ export default async function Profile({ params }: { params: Promise<{ lang: Loca
           </div>
         )}
       </section>
+
+      {me?.id === profile.id && (
+        <section className="mt-10 rounded-2xl bg-[#fffdf9] ring-1 ring-black/[0.05] overflow-hidden">
+          {[
+            [lp(lang, "/dashboard"), lang === "ar" ? "لوحتي" : "Dashboard"],
+            [lp(lang, "/notifications"), t.notifications],
+            [lp(lang, "/onboarding"), lang === "ar" ? "تعديل البروفايل" : "Edit profile"],
+            [lp(lang, "/collaboration"), lang === "ar" ? "عروض التعاون" : "Collaboration"],
+          ].map(([href, label]) => (
+            <Link key={href as string} href={href as string} className="flex items-center justify-between border-b border-line/70 px-5 py-3.5 text-sm hover:bg-paper-2/60">
+              <span>{label as string}</span>
+              <span aria-hidden className="text-ink-mute">‹</span>
+            </Link>
+          ))}
+          <form action={signOut}>
+            <button className="w-full px-5 py-3.5 text-start text-sm font-semibold text-danger hover:bg-danger/5">
+              {t.logout}
+            </button>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

@@ -56,6 +56,15 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
   ::selection {
     background: var(--color-sand);
   }
@@ -82,6 +91,7 @@
 }
 
 @utility btn {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,7 +101,7 @@
   font-weight: 600;
   line-height: 1.4;
   border: 1px solid transparent;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 90ms ease;
 }
 
 @utility btn-primary {
@@ -134,3 +144,14 @@
   margin-block-end: 0.35rem;
   color: var(--color-ink-soft);
 }
+
+
+/* interaction states, one place, so nothing ships without them */
+.btn:hover { filter: brightness(0.96); }
+.btn:active { transform: translateY(1px); }
+.btn-ghost:hover { background: var(--color-paper-2); border-color: color-mix(in srgb, var(--color-ink) 25%, transparent); }
+.btn-primary:hover { background: #e63f12; }
+.chip:hover { border-color: color-mix(in srgb, var(--color-ink) 30%, transparent); background: #fffdf9; }
+.card-hover:hover { border-color: color-mix(in srgb, var(--color-ink) 25%, transparent); }
+summary::-webkit-details-marker { display: none; }
+details[open] summary { border-color: var(--color-ink); }

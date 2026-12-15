@@ -94,18 +94,39 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
         </div>
       </section>
 
-      <section className="container-page py-12">
-        <div className="flex items-end justify-between gap-4 mb-5">
+      <section className="container-page py-10">
+        <div className="flex flex-wrap gap-2">
+          {[
+            ["", isAr ? "الكل" : "All"],
+            ["project", isAr ? "مشاريع" : "Projects"],
+            ["idea", isAr ? "أفكار" : "Ideas"],
+            ["open_source", isAr ? "مفتوح المصدر" : "Open source"],
+            ["startup", isAr ? "ستارت أب" : "Startups"],
+          ].map(([k, label], i) => (
+            <Link
+              key={k || "all"}
+              href={k ? `${lp(lang, "/explore")}?kind=${k}` : lp(lang, "/explore")}
+              className={
+                i === 0
+                  ? "rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-white"
+                  : "rounded-full bg-[#fffdf9] px-4 py-1.5 text-[13px] text-ink-soft ring-1 ring-black/[0.06] hover:ring-black/20"
+              }
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div className="mt-8 flex items-baseline justify-between gap-4">
           <h2 className="display text-2xl">{isAr ? "أحدث المشاريع" : "Latest projects"}</h2>
           <Link href={lp(lang, "/explore")} className="text-sm font-semibold text-clay-deep hover:underline">
             {t.explore} ←
           </Link>
         </div>
-        <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
-            <article key={p.id} className="bg-paper flex flex-col">
+            <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl bg-[#fffdf9] shadow-[0_1px_2px_rgba(12,12,12,0.05),0_12px_32px_-20px_rgba(12,12,12,0.45)] ring-1 ring-black/[0.04] transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(12,12,12,0.06),0_18px_40px_-20px_rgba(12,12,12,0.5)]">
               <Link href={lp(lang, `/${SEGMENT[p.kind]}/${p.slug}`)} className="block">
-                <CoverArt slug={p.slug} hasOpenRole={p.open_roles > 0} className="h-36 w-full" />
+                <CoverArt slug={p.slug} hasOpenRole={p.open_roles > 0} className="h-40 w-full" />
               </Link>
               <div className="p-5 flex flex-col flex-1">
                 <div className="flex items-center gap-2 text-[11px] text-ink-mute">

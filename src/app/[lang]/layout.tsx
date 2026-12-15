@@ -21,6 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "اعرض مشروعك، قول محتاج إيه، ولاقي فريقك.",
     },
     robots: { index: true, follow: true },
+    icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/apple-icon.png" },
+    manifest: "/manifest.webmanifest",
+    themeColor: "#0c0c0c",
   };
 }
 

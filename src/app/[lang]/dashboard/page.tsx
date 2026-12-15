@@ -120,6 +120,36 @@ export default async function Dashboard({
               <div key={a.id} className="card p-4 flex flex-wrap items-center gap-3 text-sm">
                 <Link href={lp(lang, `/${segment(a.kind)}/${a.slug}`)} className="font-semibold hover:text-clay-deep">{a.project_name}</Link>
                 <span className="text-ink-mute">{a.role_title}</span>
+                <span className="ms-2 flex items-center gap-1.5" aria-label={t[a.status] ?? a.status}>
+                  {[
+                    ["submitted", lang === "ar" ? "قدّمت" : "Applied"],
+                    ["review", lang === "ar" ? "قيد المراجعة" : "In review"],
+                    ["decided", lang === "ar" ? "القرار" : "Decision"],
+                  ].map(([step, label], i) => {
+                    const done = a.status === "accepted" || a.status === "rejected" ? true : a.status === "withdrawn" ? i === 0 : i === 0;
+                    const current = a.status === "submitted" && i === 1;
+                    return (
+                      <span key={step} className="flex items-center gap-1.5">
+                        <span
+                          className={
+                            "h-2 w-2 rounded-full " +
+                            (a.status === "accepted" && i === 2
+                              ? "bg-olive"
+                              : a.status === "rejected" && i === 2
+                                ? "bg-danger"
+                                : done && !current
+                                  ? "bg-ink"
+                                  : current
+                                    ? "bg-clay"
+                                    : "bg-line")
+                          }
+                        />
+                        <span className={"text-[10.5px] " + (current ? "text-clay-deep font-semibold" : "text-ink-mute")}>{label}</span>
+                        {i < 2 && <span className="h-px w-4 bg-line" aria-hidden />}
+                      </span>
+                    );
+                  })}
+                </span>
                 <span className={`chip ${a.status === "accepted" ? "border-olive/40 bg-olive-soft text-olive" : a.status === "rejected" ? "border-danger/30 text-danger" : ""}`}>
                   {t[a.status] ?? a.status}
                 </span>
