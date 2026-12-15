@@ -23,7 +23,7 @@ export function NavLinks({
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "rounded-full bg-ink px-3.5 py-1.5 font-semibold text-white"
+                ? "rounded-full bg-clay px-3.5 py-1.5 font-bold text-[#180a05] shadow-[0_6px_16px_-8px_rgba(255,74,28,0.9)]"
                 : "rounded-full px-3.5 py-1.5 text-ink-soft hover:bg-paper-2"
             }
           >

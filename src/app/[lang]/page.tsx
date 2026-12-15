@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { lp, getDict, type Locale } from "@/lib/i18n";
 import { q, one } from "@/lib/db";
-import { CoverArt } from "@/components/cover-art";
+import { coverFor } from "@/lib/covers";
 import { timeAgo } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
   const isAr = lang === "ar";
   const [projects, counts] = await Promise.all([
     q<any>(
-      `select p.id, p.slug, p.name, p.tagline, p.kind, p.stage, p.published_at, p.view_count,
+      `select p.id, p.slug, p.name, p.tagline, p.kind, p.stage, p.published_at, p.view_count, p.cover_url,
               pr.handle as owner_handle,
               (select count(*)::int from opportunities o where o.project_id = p.id and o.status = 'open') as open_roles,
               (select count(*)::int from project_members m where m.project_id = p.id) as members
@@ -51,100 +51,76 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
 
   return (
     <div>
-      <section className="bg-[#f6f3ec]">
-        <div className="container-page pt-10 pb-8 lg:pt-16 lg:pb-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft ring-1 ring-black/[0.06]">
-              <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
-              {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
-            </span>
-            <h1 className="display mt-5 max-w-[15ch] text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.12]">
-              {isAr ? (
-                <>
-                  المشروع <span className="text-clay">هو البطل</span>، مش البروفايل.
-                </>
-              ) : (
-                <>
-                  The project <span className="text-clay">is the star</span>, not the profile.
-                </>
-              )}
-            </h1>
-            <p className="mt-4 max-w-[46ch] text-[0.98rem] leading-[1.85] text-ink-soft">
-              {isAr
-                ? "اعرض اللي بتبنيه، قول محتاج إيه بالظبط، ولاقي اللي يكمّله."
-                : "Show what you are building, say exactly what it needs, and find who completes it."}
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href={lp(lang, "/explore")} className="inline-flex h-12 items-center justify-center rounded-full bg-clay px-7 text-[15px] font-bold text-[#180a05] shadow-[0_10px_24px_-12px_rgba(255,74,28,0.7)] transition hover:bg-[#e63f12] active:translate-y-px">
-                {isAr ? "استكشف المشاريع" : "Explore projects"}
-              </Link>
-              <Link href={lp(lang, "/projects/new")} className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-semibold text-ink ring-1 ring-black/[0.08] transition hover:ring-black/25">
-                {isAr ? "أضف مشروعك" : "Add your project"}
-              </Link>
-            </div>
-            <p className="mt-4 text-[12.5px] text-ink-mute">
-              {isAr ? "مجاني بالكامل في النسخة الأولى · بدون بطاقة" : "Free in v1 · no card"}
-            </p>
+      <section className="relative isolate overflow-hidden bg-ink">
+        <img
+          src="/images/hero.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/25" />
+        <div className="relative container-page flex min-h-[78vh] flex-col justify-end pb-14 pt-24 text-white lg:min-h-[80vh]">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden />
+            {isAr ? "مجتمع عربي للمشاريع" : "An Arabic community for projects"}
+          </span>
+          <h1 className="display mt-5 max-w-[18ch] text-[clamp(2.5rem,5vw,4.4rem)] leading-[1.08]">
+            {isAr ? (
+              <>
+                المشروع <span className="text-clay">هو البطل</span>، مش البروفايل.
+              </>
+            ) : (
+              <>
+                The project <span className="text-clay">is the star</span>, not the profile.
+              </>
+            )}
+          </h1>
+          <p className="mt-4 max-w-[44ch] text-[1rem] leading-[1.85] text-white/80">
+            {isAr
+              ? "اعرض اللي بتبنيه، قول محتاج إيه بالظبط، ولاقي اللي يكمّله."
+              : "Show what you are building, say exactly what it needs, and find who completes it."}
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href={lp(lang, "/explore")}
+              className="inline-flex h-12 items-center justify-center rounded-full bg-clay px-7 text-[15px] font-bold text-[#180a05] shadow-[0_10px_28px_-10px_rgba(255,74,28,0.8)] transition hover:bg-[#e63f12] active:translate-y-px"
+            >
+              {isAr ? "استكشف المشاريع" : "Explore projects"}
+            </Link>
+            <Link
+              href={lp(lang, "/projects/new")}
+              className="inline-flex h-12 items-center justify-center rounded-full bg-white/10 px-6 text-[15px] font-semibold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
+            >
+              {isAr ? "أضف مشروعك" : "Add your project"}
+            </Link>
           </div>
-          <div className="relative overflow-hidden rounded-[26px] bg-ink shadow-[0_2px_6px_rgba(12,12,12,0.08),0_28px_60px_-30px_rgba(12,12,12,0.6)]">
-            <CoverArt slug={projects[0]?.slug ?? "devflow"} hasOpenRole className="h-[300px] w-full lg:h-[400px]" />
-            <div className="pointer-events-none absolute inset-0 grid place-items-start pt-6 sm:place-items-center sm:pt-0">
-              <div className="w-[86%] overflow-hidden rounded-xl bg-[#141414] sm:w-[74%] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
-                <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
-                  <span className="h-2 w-2 rounded-full bg-white/25" />
-                  <span className="h-2 w-2 rounded-full bg-white/25" />
-                  <span className="h-2 w-2 rounded-full bg-white/25" />
-                  <span dir="ltr" className="ms-2 font-mono text-[9px] text-white/40">app.devflow.io/workspace</span>
-                </div>
-                <div className="grid grid-cols-[54px_1fr] gap-2 p-3">
-                  <div className="space-y-1.5">
-                    {[70, 100, 85, 60].map((w, i) => (
-                      <div key={i} className="h-1.5 rounded bg-white/10" style={{ width: `${w}%` }} />
-                    ))}
-                  </div>
-                  <div dir="ltr" className="space-y-1 font-mono text-[8.5px] leading-relaxed text-white/55">
-                    <div><span className="text-[#ff8a65]">runtime</span>: node@22</div>
-                    <div><span className="text-[#ff8a65]">services</span>:</div>
-                    <div className="ps-2"><span className="text-[#9ccc65]">postgres:17</span></div>
-                    <div className="ps-2"><span className="text-[#9ccc65]">redis:7</span></div>
-                    <div className="text-white/30">// booted in 0.8s</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5">
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] text-white/60">{isAr ? "أحدث مشروع منشور" : "Latest published project"}</p>
-                  <p className="mt-1 text-lg font-bold text-white">{projects[0]?.name ?? "DevFlow"}</p>
-                  <p className="text-[12.5px] text-white/70 line-clamp-1">{projects[0]?.tagline ?? ""}</p>
-                </div>
-                <Link href={lp(lang, `/${SEGMENT[projects[0]?.kind ?? "project"]}/${projects[0]?.slug ?? ""}`)} className="shrink-0 rounded-full bg-white/95 px-4 py-2 text-[12.5px] font-bold text-ink">
-                  {isAr ? "افتح" : "Open"}
-                </Link>
-              </div>
-            </div>
-          </div>
+          <p className="mt-4 text-[12.5px] text-white/60">
+            {isAr ? "مجاني بالكامل في النسخة الأولى · بدون بطاقة" : "Free in v1 · no card"}
+          </p>
         </div>
-        <div className="container-page">
-          <div className="grid grid-cols-2 gap-3 pb-8 sm:grid-cols-4">
-            {[
-              [counts?.projects ?? 0, isAr ? "مشروع منشور" : "published"],
-              [counts?.roles ?? 0, isAr ? "فرصة مفتوحة" : "open roles"],
-              [counts?.oss ?? 0, isAr ? "مفتوح المصدر" : "open source"],
-              [counts?.ideas ?? 0, isAr ? "فكرة تنتظر رأيك" : "ideas"],
-            ].map(([n, label], i) => (
-              <div key={i} className="rounded-2xl bg-white px-4 py-3 ring-1 ring-black/[0.05]">
-                <b className="block font-display text-xl font-extrabold">{Number(n).toLocaleString(isAr ? "ar-EG" : "en-GB")}</b>
-                <span className="text-[11.5px] text-ink-mute">{label as string}</span>
-              </div>
-            ))}
-          </div>
+      </section>
+
+      <section className="container-page -mt-8 relative z-10">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            [counts?.projects ?? 0, isAr ? "مشروع منشور" : "published"],
+            [counts?.roles ?? 0, isAr ? "فرصة مفتوحة" : "open roles"],
+            [counts?.oss ?? 0, isAr ? "مفتوح المصدر" : "open source"],
+            [counts?.ideas ?? 0, isAr ? "فكرة تنتظر رأيك" : "ideas"],
+          ].map(([n, label], i) => (
+            <div
+              key={i}
+              className="rounded-2xl bg-[#fffdf9] px-4 py-3.5 shadow-[0_1px_2px_rgba(12,12,12,0.04),0_16px_36px_-24px_rgba(12,12,12,0.5)] ring-1 ring-black/[0.04]"
+            >
+              <b className="block font-display text-xl font-extrabold">{Number(n).toLocaleString(isAr ? "ar-EG" : "en-GB")}</b>
+              <span className="text-[11.5px] text-ink-mute">{label as string}</span>
+            </div>
+          ))}
         </div>
       </section>
 
       <section className="container-page py-10">
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[
             ["", isAr ? "الكل" : "All"],
             ["project", isAr ? "مشاريع" : "Projects"],
@@ -156,9 +132,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
               key={k || "all"}
               href={k ? `${lp(lang, "/explore")}?kind=${k}` : lp(lang, "/explore")}
               className={
-                i === 0
+                "shrink-0 " + (i === 0
                   ? "rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-white"
-                  : "rounded-full bg-[#fffdf9] px-4 py-1.5 text-[13px] text-ink-soft ring-1 ring-black/[0.06] hover:ring-black/20"
+                  : "rounded-full bg-[#fffdf9] px-4 py-1.5 text-[13px] text-ink-soft ring-1 ring-black/[0.06] hover:ring-black/20") + ""
               }
             >
               {label}
@@ -175,7 +151,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           {projects.map((p) => (
             <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl bg-[#fffdf9] shadow-[0_1px_2px_rgba(12,12,12,0.05),0_12px_32px_-20px_rgba(12,12,12,0.45)] ring-1 ring-black/[0.04] transition-shadow duration-200 hover:shadow-[0_2px_4px_rgba(12,12,12,0.06),0_18px_40px_-20px_rgba(12,12,12,0.5)]">
               <Link href={lp(lang, `/${SEGMENT[p.kind]}/${p.slug}`)} className="block">
-                <CoverArt slug={p.slug} hasOpenRole={p.open_roles > 0} className="h-44 w-full" />
+                <img src={coverFor(p.slug, p.cover_url)} alt="" className="h-44 w-full object-cover" loading="lazy" />
               </Link>
               <div className="p-5 flex flex-col flex-1">
                 <div className="flex items-center gap-2 text-[11px] text-ink-mute">
