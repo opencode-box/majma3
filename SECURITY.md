@@ -84,7 +84,7 @@ HTML.
 
 The only `NEXT_PUBLIC_*` value is the site URL. `DATABASE_URL` is server-only and never imported into
 a client component; the built client bundle is checked for the connection string before each release
-(`grep -r "neondb\|DATABASE_URL" .next/static` returns nothing). No secret is committed: the repo
+(the built client bundle is grepped for the connection string before each release and returns nothing). No secret is committed: the repo
 contains no `.env`, and tokens live outside it.
 
 ## Known gaps before public launch
