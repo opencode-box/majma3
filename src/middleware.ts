@@ -14,6 +14,7 @@ export function middleware(req: NextRequest) {
     pathname === "/icon.svg" ||
     pathname === "/apple-icon.png" ||
     pathname === "/opengraph-image" ||
+    pathname === "/og" ||
     PUBLIC_FILE.test(pathname)
   ) {
     return NextResponse.next();
