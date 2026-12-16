@@ -311,7 +311,7 @@ export async function applyToOpportunity(form: FormData) {
   await q(`insert into applications (opportunity_id, applicant_id, message) values ($1,$2,$3)`, [opportunityId, user.id, message]);
   await q(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-     values ($1,'application_received',$2,'opportunity',$3, jsonb_build_object('message', $4))`,
+     values ($1,'application_received',$2,'opportunity',$3, jsonb_build_object('message', $4::text))`,
     [opp.created_by, user.id, opportunityId, message.slice(0, 120)]
   );
   redirect(`/opportunity/${opportunityId}?applied=1`);
@@ -343,14 +343,14 @@ export async function decideApplication(form: FormData) {
     );
     await q(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-       values ($1,'application_accepted',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3))`,
+       values ($1,'application_accepted',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3::text))`,
       [app.applicant_id, app.project_id, app.project_name]
     );
   } else {
     await q(`update applications set status='rejected', decided_by=$2, decided_at=now() where id=$1`, [id, (await requireUser()).id]);
     await q(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-       values ($1,'application_rejected',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3))`,
+       values ($1,'application_rejected',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3::text))`,
       [app.applicant_id, app.project_id, app.project_name]
     );
   }
@@ -380,7 +380,7 @@ export async function postUpdate(form: FormData) {
   const followers = await q<{ profile_id: string }>(`select profile_id from project_followers where project_id = $1`, [id]);
   for (const f of followers) {
     await q(
-      `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data) values ($1,'project_update',$2,'project',$3, jsonb_build_object('project',$4))`,
+      `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data) values ($1,'project_update',$2,'project',$3, jsonb_build_object('project', $4::text))`,
       [f.profile_id, user.id, id, project.name]
     );
   }
@@ -502,7 +502,7 @@ export async function invitePerson(form: FormData) {
   if (!inserted) redirect(`${back}?error=${encodeURIComponent("فيه دعوة مفتوحة للشخص ده بالفعل")}`);
   await q(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-     values ($1,'invitation_received',$2,'project',$3, jsonb_build_object('project',$4))`,
+     values ($1,'invitation_received',$2,'project',$3, jsonb_build_object('project', $4::text))`,
     [inviteeId, user.id, projectId, project.name]
   );
   redirect(`${back}?invited=1`);
@@ -528,14 +528,14 @@ export async function respondInvitation(form: FormData) {
     await q(`update projects set updated_at = now() where id = $1`, [inv.project_id]);
     await q(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-       values ($1,'invitation_accepted',$2,'project',$3, jsonb_build_object('project',$4))`,
+       values ($1,'invitation_accepted',$2,'project',$3, jsonb_build_object('project', $4::text))`,
       [inv.owner_id, user.id, inv.project_id, inv.project_name]
     );
   } else {
     await q(`update invitations set status = 'declined' where id = $1`, [id]);
     await q(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-       values ($1,'invitation_declined',$2,'project',$3, jsonb_build_object('project',$4))`,
+       values ($1,'invitation_declined',$2,'project',$3, jsonb_build_object('project', $4::text))`,
       [inv.owner_id, user.id, inv.project_id, inv.project_name]
     );
   }
@@ -554,7 +554,7 @@ export async function updateMemberRole(form: FormData) {
   ]);
   await q(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
-     values ($1,'role_changed',$2,'project',$3, jsonb_build_object('role',$4))`,
+     values ($1,'role_changed',$2,'project',$3, jsonb_build_object('role', $4::text))`,
     [profileId, (await requireUser()).id, projectId, fd(form, "role_title").slice(0, 80)]
   );
   redirect(`/projects/${projectId}/applications`);

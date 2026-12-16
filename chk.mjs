@@ -1,0 +1,10 @@
+import pg from 'pg'; import fs from 'fs';
+const c=new pg.Client({connectionString:fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim(),ssl:{rejectUnauthorized:false}});
+await c.connect();
+const p=(await c.query("select id,slug,kind,status,is_example,created_at from projects where id='43d60cf3-e22e-48fb-b2c4-1444a67379df'")).rows[0];
+console.log('project:',JSON.stringify(p));
+const o=(await c.query("select count(*)::int n from opportunities where project_id='43d60cf3-e22e-48fb-b2c4-1444a67379df'")).rows[0];
+console.log('opps on it:',o.n);
+const a=(await c.query("select count(*)::int n from applications")).rows[0];
+console.log('applications total:',a.n);
+await c.end();

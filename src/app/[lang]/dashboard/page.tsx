@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDict, lp, type Locale } from "../../../lib/i18n";
 import { currentUser } from "../../../lib/auth";
-import { q } from "../../../lib/db";
+import { q, one } from "../../../lib/db";
 import { formatDate } from "../../../lib/text";
 import { convertIdea, publishProject, unpublishProject, withdrawApplication } from "../../../lib/actions";
 
@@ -20,7 +20,11 @@ export default async function Dashboard({
   const t = getDict(lang);
   const user = await currentUser();
   if (!user) redirect(`/login`);
-  if (!user.is_complete) redirect(`/onboarding`);
+  if (!user.is_complete) {
+    // Being accepted onto a team outranks a profile form: members get their dashboard.
+    const member = await one(`select 1 from project_members where profile_id = $1 limit 1`, [user.id]);
+    if (!member) redirect(`/onboarding`);
+  }
 
   const projects = await q<any>(
     `select p.*, (select count(*)::int from applications a join opportunities o on o.id = a.opportunity_id where o.project_id = p.id and a.status='submitted') as pending,

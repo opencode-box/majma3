@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const ID='43d60cf3-e22e-48fb-b2c4-1444a67379df';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu'],headless:'new'});
+const ctx=await b.createBrowserContext(); const p=await ctx.newPage(); await p.setViewport({width:1440,height:1200});
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','omar@majma3.test'); await p.type('#password','Majma3-pass-2026');
+await p.evaluate(()=>document.querySelector('main form')?.requestSubmit());
+await p.waitForFunction(()=>!location.pathname.startsWith('/login'),{timeout:20000});
+await p.goto(B+'/projects/'+ID+'/opportunities',{waitUntil:'networkidle2'});
+await p.waitForSelector('input[name=role_title]',{timeout:20000});
+const forms=await p.evaluate(()=>[...document.querySelectorAll('form')].map((f,i)=>({i, action:f.getAttribute('action')||'', names:[...f.querySelectorAll('input,select,textarea')].map(e=>e.name).slice(0,12), btn:(f.querySelector('button')?.innerText||'').trim()})));
+console.log('FORMS:',JSON.stringify(forms,null,1));
+// fill the form that owns role_title and submit THAT form
+await p.type('input[name=role_title]','مطوّر واجهات للمرحلة الأولى');
+await p.type('textarea[name=description]','محتاجين حد يشتغل معانا على واجهة المنصة: React وNext، شغل منتظم، والتفاصيل تتناقش في مكالمة أول أسبوع.');
+await p.select('select[name=kind]','core_team');
+await p.select('select[name=commitment]','part_time');
+await p.select('select[name=compensation]','equity');
+await p.type('input[name=positions_total]','1');
+await p.evaluate(()=>{const t=document.querySelector('input[name=role_title]'); t.closest('form').requestSubmit();});
+await new Promise(r=>setTimeout(r,4000));
+const after=await p.evaluate(()=>({url:location.href, text:document.body.innerText.replace(/\n+/g,' | ').slice(0,900)}));
+console.log('AFTER:',JSON.stringify(after,null,1));
+await p.screenshot({path:'/tmp/d2_after.png',fullPage:true});
+await b.close();

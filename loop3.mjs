@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const ID='43d60cf3-e22e-48fb-b2c4-1444a67379df';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu'],headless:'new'});
+const p=await b.newPage(); await p.setViewport({width:1440,height:1000});
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','omar@majma3.test'); await p.type('#password','Majma3-pass-2026');
+await p.click('button.btn-primary, form button'); await new Promise(r=>setTimeout(r,2500));
+await p.goto(B+'/projects/'+ID+'/opportunities',{waitUntil:'networkidle2'});
+console.log('url',p.url());
+const f=await p.evaluate(()=>[...document.querySelectorAll('input,select,textarea,button')].filter(e=>e.type!=='hidden'&&e.type!=='checkbox').map(e=>({t:e.tagName,n:e.name||'',ty:e.type||'',ph:e.placeholder||'',txt:(e.innerText||'').trim().slice(0,25),opts:e.tagName==='SELECT'?[...e.options].map(o=>o.value).slice(0,6):undefined})));
+console.log(JSON.stringify(f,null,0));
+await p.screenshot({path:'/tmp/s3_opp.png'});
+await b.close();

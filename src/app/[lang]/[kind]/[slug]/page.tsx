@@ -170,7 +170,11 @@ export default async function ProjectPage({
                     </div>
                     <div className="mt-4">
                       {myApps[o.id] ? (
-                        <span className="chip border-olive/40 bg-olive-soft text-olive">{t.applied}</span>
+                        <span className="chip border-olive/40 bg-olive-soft text-olive">
+                          {myApps[o.id].status === "accepted"
+                            ? lang === "ar" ? "انت في الفريق" : "You are on the team"
+                            : t.applied}
+                        </span>
                       ) : !user ? (
                         <Link href={lp(lang, "/login")} className="btn btn-ghost text-sm">{t.signInToApply}</Link>
                       ) : isMember ? (

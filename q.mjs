@@ -1,0 +1,16 @@
+import pg from 'pg';
+import fs from 'fs';
+const url=fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim();
+const c=new pg.Client({connectionString:url,ssl:{rejectUnauthorized:false}});
+await c.connect();
+const p=await c.query("select p.name, p.slug, p.status, p.created_at, pr.handle from projects p join profiles pr on pr.id=p.owner_id order by p.created_at desc limit 6");
+console.log('latest projects:'); p.rows.forEach(r=>console.log(' ', r.created_at.toISOString(), r.status, r.name, '|', r.handle));
+const o=await c.query("select count(*)::int n from opportunities");
+console.log('opportunities:', o.rows[0].n);
+const a=await c.query("select count(*)::int n from applications");
+console.log('applications:', a.rows[0].n);
+const t=await c.query("select count(*)::int n from project_members");
+console.log('project_members:', t.rows[0].n);
+const u=await c.query("select handle, created_at from profiles order by created_at desc limit 6");
+console.log('latest profiles:'); u.rows.forEach(r=>console.log(' ', r.created_at.toISOString(), r.handle));
+await c.end();

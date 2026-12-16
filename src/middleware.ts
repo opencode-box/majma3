@@ -20,6 +20,8 @@ export function middleware(req: NextRequest) {
   }
   // /en/... stays as-is; everything else is served by the Arabic tree at /[lang]/...
   if (pathname === "/en" || pathname.startsWith("/en/")) return NextResponse.next();
+  // /ar/... is already the real tree; rewriting it again would double the prefix.
+  if (pathname === "/ar" || pathname.startsWith("/ar/")) return NextResponse.next();
   const url = req.nextUrl.clone();
   url.pathname = `/ar${pathname === "/" ? "" : pathname}`;
   return NextResponse.rewrite(url);

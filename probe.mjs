@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu'],headless:'new'});
+const p=await b.newPage();
+await p.setViewport({width:1280,height:900});
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','omar@majma3.test');
+await p.type('#password','Majma3-pass-2026');
+await Promise.all([p.waitForNavigation({waitUntil:'networkidle2'}),p.click('button[type=submit], button.btn-primary')]);
+console.log('after login:',p.url());
+await p.goto(B+'/projects/new',{waitUntil:'networkidle2'});
+console.log('new project url:',p.url());
+const fields=await p.evaluate(()=>[...document.querySelectorAll("input,select,textarea,button")].filter(e=>e.type!=="checkbox").map(e=>({tag:e.tagName,type:e.type||'',name:e.name||'',id:e.id||'',ph:e.placeholder||'',label:(e.closest('label')?.innerText||'').trim().slice(0,40),text:(e.innerText||'').trim().slice(0,30)})));
+console.log(JSON.stringify(fields,null,1));
+await b.close();

@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const ID='43d60cf3-e22e-48fb-b2c4-1444a67379df';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu'],headless:'new'});
+const p=await b.newPage(); await p.setViewport({width:1440,height:1000});
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','omar@majma3.test'); await p.type('#password','Majma3-pass-2026');
+await p.click('button.btn-primary, form button'); await new Promise(r=>setTimeout(r,2500));
+console.log('after login',p.url());
+await p.goto(B+'/projects/'+ID+'/opportunities',{waitUntil:'networkidle2'});
+await new Promise(r=>setTimeout(r,2500));
+console.log('url',p.url());
+console.log(await p.evaluate(()=>document.body.innerText.slice(0,500)));
+console.log('inputs:',await p.$$eval('input',e=>e.map(x=>x.name)));
+await p.screenshot({path:'/tmp/d1.png'});
+await b.close();
