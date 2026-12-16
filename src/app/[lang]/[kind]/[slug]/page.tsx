@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getDict, lp, type Locale } from "../../../../lib/i18n";
 import { currentUser } from "../../../../lib/auth";
@@ -69,7 +69,7 @@ export default async function ProjectPage({
     const hist = await one<{ project_id: string }>(`select project_id from project_slug_history where old_slug = $1`, [slug]);
     if (hist) {
       const moved = await one<{ slug: string; kind: string }>(`select slug, kind from projects where id = $1`, [hist.project_id]);
-      if (moved) redirect(`/${KIND_TO_SEGMENT[moved.kind]}/${moved.slug}`);
+      if (moved) permanentRedirect(lp(lang, `/${KIND_TO_SEGMENT[moved.kind]}/${moved.slug}`));
     }
     notFound();
   }

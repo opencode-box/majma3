@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--window-size=390,900'],headless:'new',defaultViewport:{width:390,height:900,isMobile:true,hasTouch:true,deviceScaleFactor:2}});
+const p=await br.newPage();
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','layla@majma3.test'); await p.type('#password','Majma3-pass-2026');
+await p.evaluate(()=>document.querySelector('main form')?.requestSubmit());
+await sleep(3000);
+await p.goto(B+'/admin',{waitUntil:'networkidle2'}); await sleep(1000);
+console.log('metrics:',await p.evaluate(()=>({vw:window.innerWidth,sw:document.documentElement.scrollWidth,logo:!!document.querySelector('header svg')})));
+await p.screenshot({path:'/tmp/A6_admin_mobile.png',fullPage:true});
+await br.close();
