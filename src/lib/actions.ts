@@ -22,7 +22,6 @@ import { headers } from "next/headers";
 // abort the action that triggered it or undo a write that already landed.
 async function notifyQ(sql: string, params: unknown[]) {
   try {
-    if (process.env.FORCE_NOTIFY_FAIL === "1") throw new Error("forced notification failure");
     await q(sql, params);
   } catch (e) {
     console.error("notify failed:", (e as Error).message);
