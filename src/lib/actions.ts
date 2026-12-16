@@ -123,6 +123,7 @@ export async function verifyEmail(form: FormData) {
 export async function saveProfile(form: FormData) {
   const user = await requireUser();
   const lang = fd(form, "lang") || "ar";
+  const back = fd(form, "next") || "/onboarding";
   const obj = formObject(form);
   const parsedProfile = parse(profileSchema, {
     ...obj,
@@ -131,13 +132,13 @@ export async function saveProfile(form: FormData) {
     goals: form.getAll("goals").map(String),
     open_to_collab: form.get("open_to_collab") === "on",
   });
-  if (!parsedProfile.ok) redirect(`/onboarding?error=${encodeURIComponent(parsedProfile.message)}`);
+  if (!parsedProfile.ok) redirect(`${back}?error=${encodeURIComponent(parsedProfile.message)}`);
   const handle = parsedProfile.data.handle;
   if (RESERVED.has(handle)) {
-    redirect(`/onboarding?error=${encodeURIComponent("الاسم ده محجوز، اختار غيره")}`);
+    redirect(`${back}?error=${encodeURIComponent("الاسم ده محجوز، اختار غيره")}`);
   }
   const taken = await one(`select id from profiles where handle = $1 and id <> $2`, [handle, user.id]);
-  if (taken) redirect(`/onboarding?error=${encodeURIComponent(lang === "ar" ? "الاسم ده محجوز" : "That handle is taken")}`);
+  if (taken) redirect(`${back}?error=${encodeURIComponent(lang === "ar" ? "الاسم ده محجوز" : "That handle is taken")}`);
   const bio = fd(form, "bio");
   const skills = form.getAll("skills").map(String).filter(Boolean);
   await q(
@@ -163,7 +164,7 @@ export async function saveProfile(form: FormData) {
     );
   }
   await q(`update profiles set is_complete = (length(coalesce(bio,'')) >= 40 and (select count(*) from profile_tags where profile_id = $1) >= 1) where id = $1`, [user.id]);
-  redirect("/dashboard");
+  redirect(fd(form, "next") ? `${back}?saved=1` : "/dashboard");
 }
 
 async function ownedProject(id: string) {
@@ -575,4 +576,85 @@ export async function closeListing(form: FormData) {
   const id = fd(form, "id");
   await q(`update collaboration_listings set status = 'closed' where id = $1 and profile_id = $2`, [id, user.id]);
   redirect("/collaboration");
+}
+
+// Password reset. The link is shown in the page instead of emailed until a mail
+// provider is wired to the deployment, the same way /verify does it today.
+export async function requestPasswordReset(form: FormData) {
+  const email = (fd(form, "email") || "").toLowerCase().trim();
+  const lang = fd(form, "lang") || "ar";
+  const ip = await clientIp();
+  if (!(await rateLimit("reset:ip", ip, 10, 3600))) {
+    redirect(`/forgot-password?error=${encodeURIComponent(lang === "ar" ? "محاولات كتير من نفس الجهاز، جرّب بعد شوية" : "Too many attempts from this device")}`);
+  }
+  if (!(await rateLimit("reset", email, 5, 3600))) {
+    redirect(`/forgot-password?error=${encodeURIComponent(lang === "ar" ? "محاولات كتير، جرّب بعد شوية" : "Too many attempts, try again later")}`);
+  }
+  const u = await one<{ id: string }>(`select id from app_users where email = $1`, [email]);
+  if (!u) redirect(`/forgot-password?sent=1`);
+  const token = randomToken(24);
+  await q(
+    `update app_users set reset_token = $2, reset_token_expires_at = now() + interval '1 hour' where id = $1`,
+    [u.id, token]
+  );
+  redirect(`/forgot-password?sent=1&token=${token}`);
+}
+
+export async function resetPassword(form: FormData) {
+  const token = fd(form, "token");
+  const password = fd(form, "password");
+  const confirm = fd(form, "confirm");
+  const lang = fd(form, "lang") || "ar";
+  const back = `/reset-password?token=${encodeURIComponent(token)}`;
+  const fail = (msg: string) => redirect(`${back}&error=${encodeURIComponent(msg)}`);
+  if (!token) redirect(`/login?error=${encodeURIComponent(lang === "ar" ? "اللينك ناقص" : "Missing link")}`);
+  if (password.length < 10) fail(lang === "ar" ? "كلمة السر ١٠ حروف على الأقل" : "Password must be at least 10 characters");
+  if (password !== confirm) fail(lang === "ar" ? "الكلمتين مش زي بعض" : "The two passwords do not match");
+  const u = await one<{ id: string }>(
+    `select id from app_users where reset_token = $1 and reset_token_expires_at > now()`,
+    [token]
+  );
+  if (!u) fail(lang === "ar" ? "اللينك ده انتهى أو اتستخدم قبل كده" : "This link is expired or already used");
+  await q(
+    `update app_users set password_hash = $2, reset_token = null, reset_token_expires_at = null,
+        failed_signins = 0, locked_until = null where id = $1`,
+    [u!.id, await hashPassword(password)]
+  );
+  await q(`delete from sessions where user_id = $1`, [u!.id]);
+  redirect(`/login?reset=1`);
+}
+
+export async function changePassword(form: FormData) {
+  const user = await requireUser();
+  const lang = fd(form, "lang") || "ar";
+  const current = fd(form, "current");
+  const password = fd(form, "password");
+  const confirm = fd(form, "confirm");
+  const fail = (msg: string) => redirect(`/settings/account?error=${encodeURIComponent(msg)}`);
+  const u = await one<{ password_hash: string }>(`select password_hash from app_users where id = $1`, [user.id]);
+  if (!u || !(await verifyPassword(current, u.password_hash))) {
+    fail(lang === "ar" ? "كلمة السر الحالية مش صح" : "Your current password is wrong");
+  }
+  if (password.length < 10) fail(lang === "ar" ? "كلمة السر ١٠ حروف على الأقل" : "Password must be at least 10 characters");
+  if (password !== confirm) fail(lang === "ar" ? "الكلمتين مش زي بعض" : "The two passwords do not match");
+  await q(`update app_users set password_hash = $2 where id = $1`, [user.id, await hashPassword(password)]);
+  await q(`delete from sessions where user_id = $1 and id <> (select id from sessions where user_id = $1 order by expires_at desc limit 1)`, [user.id]);
+  redirect(`/settings/account?saved=1`);
+}
+
+export async function changeEmail(form: FormData) {
+  const user = await requireUser();
+  const lang = fd(form, "lang") || "ar";
+  const email = (fd(form, "email") || "").toLowerCase().trim();
+  const fail = (msg: string) => redirect(`/settings/account?error=${encodeURIComponent(msg)}`);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(lang === "ar" ? "اكتب إيميل صح" : "Enter a valid email");
+  const taken = await one(`select id from app_users where email = $1 and id <> $2`, [email, user.id]);
+  if (taken) fail(lang === "ar" ? "الإيميل ده مستخدم بالفعل" : "That email is already registered");
+  const token = randomToken(24);
+  await q(
+    `update app_users set email = $2, email_verified_at = null, verify_token = $3,
+        verify_token_expires_at = now() + interval '24 hours' where id = $1`,
+    [user.id, email, token]
+  );
+  redirect(`/settings/account?email_sent=1&token=${token}`);
 }

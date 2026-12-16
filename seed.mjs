@@ -1,0 +1,12 @@
+import pg from 'pg'; import fs from 'fs';
+const url=fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim();
+const c=new pg.Client({connectionString:url,ssl:{rejectUnauthorized:false}}); await c.connect();
+const pr=await c.query("select id, handle from profiles where handle in ('omar@majma3.test','layla@majma3.test')");
+console.log(pr.rows);
+const cols=await c.query("select column_name, is_nullable, column_default from information_schema.columns where table_name='projects' order by ordinal_position");
+console.log(cols.rows.map(r=>r.column_name+(r.is_nullable==='NO'&&!r.column_default?'*':'')).join(' '));
+const oc=await c.query("select column_name, is_nullable, column_default from information_schema.columns where table_name='opportunities' order by ordinal_position");
+console.log('OPP:',oc.rows.map(r=>r.column_name+(r.is_nullable==='NO'&&!r.column_default?'*':'')).join(' '));
+const ac=await c.query("select column_name, is_nullable, column_default from information_schema.columns where table_name='applications' order by ordinal_position");
+console.log('APP:',ac.rows.map(r=>r.column_name+(r.is_nullable==='NO'&&!r.column_default?'*':'')).join(' '));
+await c.end();

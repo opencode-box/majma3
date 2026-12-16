@@ -1,0 +1,10 @@
+import pg from 'pg'; import fs from 'fs';
+const url=fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim();
+const c=new pg.Client({connectionString:url,ssl:{rejectUnauthorized:false}}); await c.connect();
+const cols=await c.query("select column_name from information_schema.columns where table_name='profiles' order by ordinal_position");
+console.log('PROF:',cols.rows.map(r=>r.column_name).join(' '));
+const pr=await c.query("select id, handle, display_name, email from profiles where display_name ilike '%layla%' or display_name ilike '%omar%' or handle ilike '%layla%' or handle ilike '%omar%' limit 5").catch(e=>({rows:[{err:e.message}]}));
+console.log(pr.rows);
+const cat=await c.query("select id, slug from categories limit 3"); console.log('cat',cat.rows);
+const pt=await c.query("select id, slug from project_types limit 3"); console.log('pt',pt.rows);
+await c.end();

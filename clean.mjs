@@ -1,0 +1,15 @@
+import pg from 'pg'; import fs from 'fs';
+const url=fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim();
+const ids=JSON.parse(fs.readFileSync('/tmp/testids.json','utf8'));
+const c=new pg.Client({connectionString:url,ssl:{rejectUnauthorized:false}}); await c.connect();
+await c.query("delete from notifications where subject_id=$1 or subject_id=$2 or actor_id='3f92d2ac-8123-4215-ba24-f172fb7e3fcf'",[ids.oid,ids.pid]);
+await c.query("delete from applications where opportunity_id=$1",[ids.oid]);
+await c.query("delete from project_members where project_id=$1",[ids.pid]);
+await c.query("delete from opportunities where id=$1",[ids.oid]);
+await c.query("delete from project_tags where project_id=$1",[ids.pid]);
+await c.query("delete from projects where id=$1",[ids.pid]);
+const t=await c.query("select (select count(*) from projects)::int p,(select count(*) from opportunities)::int o,(select count(*) from applications)::int a,(select count(*) from project_members)::int m,(select count(*) from notifications)::int n");
+console.log('totals',JSON.stringify(t.rows[0]));
+const left=await c.query("select slug from projects where slug like 'notify-resilience-test-%'");
+console.log('leftover test projects:',left.rows.length);
+await c.end();

@@ -1,0 +1,11 @@
+import pg from 'pg'; import fs from 'fs';
+const url=fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim();
+const ids=JSON.parse(fs.readFileSync('/tmp/testids.json','utf8'));
+const c=new pg.Client({connectionString:url,ssl:{rejectUnauthorized:false}}); await c.connect();
+const a=await c.query("select status, decided_at, decided_by from applications where id=$1",[ids.aid]);
+console.log('application:',JSON.stringify(a.rows[0]));
+const m=await c.query("select role_title, created_at from project_members where project_id=$1 and profile_id='3f92d2ac-8123-4215-ba24-f172fb7e3fcf'",[ids.pid]);
+console.log('membership:',JSON.stringify(m.rows));
+const n=await c.query("select kind, created_at from notifications where subject_id=$1 or (subject_type='project' and subject_id=$2)",[ids.oid,ids.pid]);
+console.log('notifications for this test:',JSON.stringify(n.rows));
+await c.end();
