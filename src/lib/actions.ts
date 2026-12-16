@@ -18,6 +18,17 @@ import { requireMember, requireOwner } from "./authz";
 import { parse, formObject, signUpSchema, signInSchema, profileSchema, projectSchema, opportunitySchema, applicationSchema, listingSchema, reportSchema, updateSchema } from "./schemas";
 import { headers } from "next/headers";
 
+// Notifications are a side effect, never a precondition. A failure here must not
+// abort the action that triggered it or undo a write that already landed.
+async function notifyQ(sql: string, params: unknown[]) {
+  try {
+    if (process.env.FORCE_NOTIFY_FAIL === "1") throw new Error("forced notification failure");
+    await q(sql, params);
+  } catch (e) {
+    console.error("notify failed:", (e as Error).message);
+  }
+}
+
 async function clientIp(): Promise<string> {
   const h = await headers();
   return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
@@ -309,7 +320,7 @@ export async function applyToOpportunity(form: FormData) {
   const existing = await one(`select id from applications where opportunity_id = $1 and applicant_id = $2 and status = 'submitted'`, [opportunityId, user.id]);
   if (existing) redirect(`${back}?error=${encodeURIComponent("عندك طلب مفتوح بالفعل")}`);
   await q(`insert into applications (opportunity_id, applicant_id, message) values ($1,$2,$3)`, [opportunityId, user.id, message]);
-  await q(
+  await notifyQ(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
      values ($1,'application_received',$2,'opportunity',$3, jsonb_build_object('message', $4::text))`,
     [opp.created_by, user.id, opportunityId, message.slice(0, 120)]
@@ -341,14 +352,14 @@ export async function decideApplication(form: FormData) {
       `update opportunities set status='closed', closed_at=now() where id=$1 and positions_filled >= positions_total`,
       [app.opp_id]
     );
-    await q(
+    await notifyQ(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
        values ($1,'application_accepted',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3::text))`,
       [app.applicant_id, app.project_id, app.project_name]
     );
   } else {
     await q(`update applications set status='rejected', decided_by=$2, decided_at=now() where id=$1`, [id, (await requireUser()).id]);
-    await q(
+    await notifyQ(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
        values ($1,'application_rejected',(select owner_id from projects where id=$2::uuid),'project',$2::text, jsonb_build_object('project', $3::text))`,
       [app.applicant_id, app.project_id, app.project_name]
@@ -379,7 +390,7 @@ export async function postUpdate(form: FormData) {
   await q(`update projects set updated_at = now() where id = $1`, [id]);
   const followers = await q<{ profile_id: string }>(`select profile_id from project_followers where project_id = $1`, [id]);
   for (const f of followers) {
-    await q(
+    await notifyQ(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data) values ($1,'project_update',$2,'project',$3, jsonb_build_object('project', $4::text))`,
       [f.profile_id, user.id, id, project.name]
     );
@@ -423,7 +434,7 @@ export async function removeMember(form: FormData) {
   if (!isOwner) redirect("/dashboard");
   const profileId = fd(form, "profile_id");
   await q(`delete from project_members where project_id=$1 and profile_id=$2 and role='member'`, [id, profileId]);
-  await q(
+  await notifyQ(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data) values ($1,'member_removed',(select owner_id from projects where id=$2::uuid),'project',$2::text,'{}')`,
     [profileId, id]
   );
@@ -500,7 +511,7 @@ export async function invitePerson(form: FormData) {
     [projectId, user.id, inviteeId, fd(form, "role_title") || null, fd(form, "message") || null]
   );
   if (!inserted) redirect(`${back}?error=${encodeURIComponent("فيه دعوة مفتوحة للشخص ده بالفعل")}`);
-  await q(
+  await notifyQ(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
      values ($1,'invitation_received',$2,'project',$3, jsonb_build_object('project', $4::text))`,
     [inviteeId, user.id, projectId, project.name]
@@ -526,14 +537,14 @@ export async function respondInvitation(form: FormData) {
       [inv.project_id, user.id, inv.role_title]
     );
     await q(`update projects set updated_at = now() where id = $1`, [inv.project_id]);
-    await q(
+    await notifyQ(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
        values ($1,'invitation_accepted',$2,'project',$3, jsonb_build_object('project', $4::text))`,
       [inv.owner_id, user.id, inv.project_id, inv.project_name]
     );
   } else {
     await q(`update invitations set status = 'declined' where id = $1`, [id]);
-    await q(
+    await notifyQ(
       `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
        values ($1,'invitation_declined',$2,'project',$3, jsonb_build_object('project', $4::text))`,
       [inv.owner_id, user.id, inv.project_id, inv.project_name]
@@ -552,7 +563,7 @@ export async function updateMemberRole(form: FormData) {
     profileId,
     fd(form, "role_title").slice(0, 80) || null,
   ]);
-  await q(
+  await notifyQ(
     `insert into notifications (profile_id, kind, actor_id, subject_type, subject_id, data)
      values ($1,'role_changed',$2,'project',$3, jsonb_build_object('role', $4::text))`,
     [profileId, (await requireUser()).id, projectId, fd(form, "role_title").slice(0, 80)]
