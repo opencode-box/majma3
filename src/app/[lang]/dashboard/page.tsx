@@ -65,7 +65,7 @@ export default async function Dashboard({
           <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-olive text-[11px] font-bold text-white">✓</span>
           <p className="text-sm text-ink">
             <span className="font-semibold">{lang === "ar" ? "بقيت في الفريق." : "You are on the team."}</span>{" "}
-            {lang === "ar" ? "المشروع بقى ظاهر تحت مشاريعك، وصاحب المشروع اتبلغ." : "The project is now listed with your projects, and the owner has been told."}
+            {lang === "ar" ? "المشروع بقى ظاهر على بروفايلك، وصاحب المشروع اتبلغ." : "The project now shows on your profile, and the owner has been told."}
           </p>
         </div>
       )}

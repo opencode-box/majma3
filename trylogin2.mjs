@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1300'],headless:'new'});
+const ctx=await br.createBrowserContext();
+const p=await ctx.newPage();
+await p.setViewport({width:1440,height:1200});
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','layla@majma3.test'); await p.type('#password','Majma3-pass-2026');
+await p.evaluate(()=>document.querySelector('main form')?.requestSubmit());
+await sleep(3500);
+console.log('url:',p.url().replace(B,''));
+const txt=await p.evaluate(()=>document.body.innerText.slice(0,400));
+console.log('text:',txt.replace(/\n+/g,' | '));
+await br.close();

@@ -1,0 +1,12 @@
+import pg from 'pg'; import fs from 'fs';
+const c=new pg.Client({connectionString:fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim(),ssl:{rejectUnauthorized:false}});
+await c.connect();
+const inv=await c.query(`select i.status, i.role_title, p.name, pr.handle inviter, pi.handle invitee from invitations i join projects p on p.id=i.project_id join profiles pr on pr.id=i.inviter_id join profiles pi on pi.id=i.invitee_id order by i.created_at`);
+inv.rows.forEach(x=>console.log('inv:',x.status,'|',x.name,'|',x.inviter,'->',x.invitee,'|',x.role_title));
+const m=await c.query(`select p.slug, m.role, m.role_title, pr.handle from project_members m join projects p on p.id=m.project_id join profiles pr on pr.id=m.profile_id where p.slug like 'test-invitations-%'`);
+m.rows.forEach(x=>console.log('member:',x.slug,x.role,x.role_title,x.handle));
+const n=await c.query(`select n.kind, pr.handle recipient, n.data->>'project' proj from notifications n join profiles pr on pr.id=n.profile_id order by n.created_at`);
+n.rows.forEach(x=>console.log('notif:',x.kind,'->',x.recipient,'|',x.proj));
+const l=await c.query(`select handle, display_name, headline, is_complete, (select count(*)::int from profile_tags pt where pt.profile_id=p.id) tags from profiles p where handle in ('layla','omar')`);
+l.rows.forEach(x=>console.log('profile:',JSON.stringify(x)));
+await c.end();
