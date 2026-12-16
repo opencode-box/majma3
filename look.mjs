@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const B='https://majma3-production.up.railway.app';
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage'],headless:'new'});
+const p=await br.newPage(); await p.setViewport({width:1440,height:1200});
+await p.goto(B+'/login',{waitUntil:'networkidle2'});
+await p.type('#email','layla@majma3.test'); await p.type('#password','Majma3-pass-2026');
+await p.evaluate(()=>document.querySelector('main form')?.requestSubmit());
+await new Promise(r=>setTimeout(r,3000));
+await p.goto(B+'/settings/profile?saved=1',{waitUntil:'networkidle2'});
+await p.screenshot({path:'/tmp/N1_profile.png',fullPage:false});
+await p.goto(B+'/settings/account?error='+encodeURIComponent('كلمة السر الحالية مش صح'),{waitUntil:'networkidle2'});
+await p.screenshot({path:'/tmp/N2_error.png',clip:{x:0,y:0,width:1226,height:520}});
+await p.setViewport({width:390,height:900});
+await p.goto(B+'/settings/profile?saved=1',{waitUntil:'networkidle2'});
+await p.screenshot({path:'/tmp/N3_mobile.png'});
+await br.close();

@@ -5,7 +5,7 @@ import { getDict, lp, type Locale } from "../../../../lib/i18n";
 import { q, one } from "../../../../lib/db";
 import { currentUser } from "../../../../lib/auth";
 import { ProjectCard } from "../../../../components/project-card";
-import { signOut } from "../../../../lib/actions";
+import { invitePerson, signOut } from "../../../../lib/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,15 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   };
 }
 
-export default async function Profile({ params }: { params: Promise<{ lang: Locale; handle: string }> }) {
+export default async function Profile({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: Locale; handle: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { lang, handle } = await params;
+  const sp = await searchParams;
   const t = getDict(lang);
   const profile = await one<any>(`select * from profiles where handle = $1 and status = 'active'`, [handle]);
   if (!profile) notFound();
@@ -42,8 +49,35 @@ export default async function Profile({ params }: { params: Promise<{ lang: Loca
     [profile.id]
   );
   const me = await currentUser();
+  const error = typeof sp.error === "string" ? sp.error : "";
+  const canInvite = !!me && me.id !== profile.id;
+  const myProjects = canInvite
+    ? await q<any>(`select id, name from projects where owner_id = $1 and status = 'published' order by updated_at desc`, [me!.id])
+    : [];
+  const inviteState = canInvite
+    ? await one<any>(
+        `select
+           exists(select 1 from project_members m join projects p on p.id = m.project_id where m.profile_id = $1 and p.owner_id = $2) as member,
+           exists(select 1 from invitations i join projects p on p.id = i.project_id where i.invitee_id = $1 and p.owner_id = $2 and i.status = 'pending') as invited`,
+        [profile.id, me!.id]
+      )
+    : null;
   return (
     <div className="container-page py-10 max-w-4xl">
+      {sp.invited === "1" && (
+        <div role="status" className="mb-6 flex items-start gap-3 rounded-lg border border-olive/45 bg-olive/8 px-4 py-3">
+          <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-olive text-[11px] font-bold text-white">✓</span>
+          <p className="text-sm text-ink">
+            <span className="font-semibold">{lang === "ar" ? "الدعوة اتبعتت." : "Invitation sent."}</span>{" "}
+            {lang === "ar"
+              ? "هتلاقيها في لوحته، وأول ما يرد هيوصلك إشعار."
+              : "It is on their dashboard, and you get a notification when they answer."}
+          </p>
+        </div>
+      )}
+      {error && (
+        <p className="mb-6 rounded-lg border border-danger/40 bg-danger/5 px-4 py-2 text-sm text-danger">{error}</p>
+      )}
       <header className="border-b border-line pb-6">
         <div className="flex items-start gap-4 flex-wrap">
           <div>
@@ -73,6 +107,41 @@ export default async function Profile({ params }: { params: Promise<{ lang: Loca
           </div>
         )}
       </section>
+
+      {canInvite && myProjects.length > 0 && (
+        <section className="mt-10 card p-6">
+          <h2 className="text-lg font-semibold">{lang === "ar" ? "اعزمه على مشروع" : "Invite to a project"}</h2>
+          {inviteState?.member ? (
+            <p className="mt-2 text-sm text-ink-soft">
+              {lang === "ar" ? "الشخص ده عضو في مشروع من مشاريعك بالفعل." : "This person is already on one of your projects."}
+            </p>
+          ) : inviteState?.invited ? (
+            <p className="mt-2 text-sm font-semibold text-olive">{t.invitationOpen}</p>
+          ) : (
+            <form action={invitePerson} className="mt-4 space-y-3">
+              <input type="hidden" name="invitee_id" value={profile.id} />
+              <input type="hidden" name="back" value={lp(lang, `/u/${profile.handle}`)} />
+              <div>
+                <label className="label" htmlFor="project_id">{t.chooseProject}</label>
+                <select id="project_id" name="project_id" required className="field">
+                  {myProjects.map((p: any) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="role_title">{t.roleTitle}</label>
+                <input id="role_title" name="role_title" maxLength={80} className="field" placeholder={lang === "ar" ? "مثال: مطوّر واجهة" : "e.g. Frontend developer"} />
+              </div>
+              <div>
+                <label className="label" htmlFor="invite_message">{t.message}</label>
+                <textarea id="invite_message" name="message" rows={3} maxLength={500} className="field" placeholder={lang === "ar" ? "سطر واحد يقول ليه عايزه معاك." : "One line on why you want them."} />
+              </div>
+              <button className="btn btn-primary text-sm">{t.invite}</button>
+            </form>
+          )}
+        </section>
+      )}
 
       {me?.id === profile.id && (
         <section className="mt-10 rounded-2xl bg-[#fffdf9] ring-1 ring-black/[0.05] overflow-hidden">

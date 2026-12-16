@@ -4,7 +4,7 @@ import { getDict, lp, type Locale } from "../../../lib/i18n";
 import { currentUser } from "../../../lib/auth";
 import { q, one } from "../../../lib/db";
 import { formatDate } from "../../../lib/text";
-import { convertIdea, publishProject, unpublishProject, withdrawApplication } from "../../../lib/actions";
+import { convertIdea, publishProject, respondInvitation, unpublishProject, withdrawApplication } from "../../../lib/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +58,25 @@ export default async function Dashboard({
         </div>
         <Link href={lp(lang, "/projects/new")} className="btn btn-primary">{t.newProject}</Link>
       </header>
+
+      {sp.joined === "1" && (
+        <div role="status" className="mt-6 flex items-start gap-3 rounded-lg border border-olive/45 bg-olive/8 px-4 py-3">
+          <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-olive text-[11px] font-bold text-white">✓</span>
+          <p className="text-sm text-ink">
+            <span className="font-semibold">{lang === "ar" ? "بقيت في الفريق." : "You are on the team."}</span>{" "}
+            {lang === "ar" ? "المشروع بقى ظاهر تحت مشاريعك، وصاحب المشروع اتبلغ." : "The project is now listed with your projects, and the owner has been told."}
+          </p>
+        </div>
+      )}
+      {sp.declined === "1" && (
+        <div role="status" className="mt-6 flex items-start gap-3 rounded-lg border border-line bg-paper-2/60 px-4 py-3">
+          <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink-mute text-[11px] font-bold text-white">×</span>
+          <p className="text-sm text-ink">
+            <span className="font-semibold">{lang === "ar" ? "رفضت الدعوة." : "Invitation declined."}</span>{" "}
+            {lang === "ar" ? "صاحب المشروع اتبلغ، والدعوة اتقفلت." : "The owner has been told and the invitation is closed."}
+          </p>
+        </div>
+      )}
 
       {sp.error && <p className="mt-4 rounded-lg border border-danger/40 bg-danger/5 px-4 py-2 text-sm text-danger">{String(sp.error)}</p>}
       {sp.published && <p className="mt-4 rounded-lg border border-olive/40 bg-olive-soft px-4 py-2 text-sm text-olive">{lang === "ar" ? "المشروع اتنشر." : "Project published."}</p>}
@@ -173,10 +192,40 @@ export default async function Dashboard({
       {invitations.length > 0 && (
         <section className="mt-10">
           <h2 className="text-lg font-semibold mb-3">{t.myInvitations}</h2>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {invitations.map((i: any) => (
-              <div key={i.id} className="card p-4 text-sm">
-                <span className="font-semibold">{i.project_name}</span> · {i.role_title ?? ""} · @{i.inviter}
+              <div key={i.id} className="card p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={lp(lang, `/${segment(i.kind)}/${i.slug}`)} className="font-semibold hover:text-clay-deep">
+                    {i.project_name}
+                  </Link>
+                  {i.role_title && <span className="chip">{i.role_title}</span>}
+                  <span className="text-xs text-ink-mute ms-auto">{formatDate(i.created_at, lang)}</span>
+                </div>
+                <p className="mt-2 text-sm text-ink-soft">
+                  {lang === "ar" ? "عزمك " : "Invited by "}
+                  <Link href={lp(lang, `/u/${i.inviter}`)} className="font-semibold text-ink hover:text-clay-deep" dir="ltr">@{i.inviter}</Link>
+                  {i.role_title
+                    ? lang === "ar"
+                      ? ` إنك تكون ${i.role_title}`
+                      : ` to join as ${i.role_title}`
+                    : ""}
+                </p>
+                {i.message && (
+                  <p className="mt-3 text-[0.95rem] leading-relaxed whitespace-pre-line border-s-2 border-line ps-3">{i.message}</p>
+                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <form action={respondInvitation}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <input type="hidden" name="decision" value="accept" />
+                    <button className="btn btn-primary text-sm">{t.accept}</button>
+                  </form>
+                  <form action={respondInvitation}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <input type="hidden" name="decision" value="decline" />
+                    <button className="btn btn-ghost text-sm">{t.reject}</button>
+                  </form>
+                </div>
               </div>
             ))}
           </div>

@@ -550,7 +550,7 @@ export async function respondInvitation(form: FormData) {
       [inv.owner_id, user.id, inv.project_id, inv.project_name]
     );
   }
-  redirect("/dashboard");
+  redirect(decision === "accept" ? "/dashboard?joined=1" : "/dashboard?declined=1");
 }
 
 export async function updateMemberRole(form: FormData) {
