@@ -1,0 +1,11 @@
+import pg from 'pg'; import fs from 'fs';
+const c=new pg.Client({connectionString:fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim(),ssl:{rejectUnauthorized:false}});
+await c.connect();
+const r=await c.query(`select i.id, i.status, i.role_title, p.name, pr.handle inviter, pi.handle invitee, i.created_at from invitations i join projects p on p.id=i.project_id join profiles pr on pr.id=i.inviter_id join profiles pi on pi.id=i.invitee_id order by i.created_at`);
+console.log('invitations:', r.rows.length);
+r.rows.forEach(x=>console.log('  ',x.status, x.name,'|',x.inviter,'->',x.invitee, x.role_title));
+const m=await c.query(`select count(*)::int n from project_members where project_id in (select id from projects where slug like 'test-invitations-%')`);
+console.log('members on test projects:', m.rows[0].n);
+const n=await c.query(`select kind, count(*)::int n from notifications group by kind`);
+console.log('notifications:', JSON.stringify(n.rows));
+await c.end();

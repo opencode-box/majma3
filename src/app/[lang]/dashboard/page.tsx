@@ -21,9 +21,10 @@ export default async function Dashboard({
   const user = await currentUser();
   if (!user) redirect(`/login`);
   if (!user.is_complete) {
-    // Being accepted onto a team outranks a profile form: members get their dashboard.
+    // A team or an invitation outranks a profile form: members and invitees get their dashboard.
     const member = await one(`select 1 from project_members where profile_id = $1 limit 1`, [user.id]);
-    if (!member) redirect(`/onboarding`);
+    const invited = member ? null : await one(`select 1 from invitations where invitee_id = $1 and status = 'pending' limit 1`, [user.id]);
+    if (!member && !invited) redirect(`/onboarding`);
   }
 
   const projects = await q<any>(
