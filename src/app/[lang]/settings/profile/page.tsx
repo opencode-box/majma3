@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { getDict, lp, type Locale } from "../../../../lib/i18n";
 import { currentUser } from "../../../../lib/auth";
 import { redirect } from "next/navigation";
 import { one, q } from "../../../../lib/db";
 import { saveProfile } from "../../../../lib/actions";
+import { SettingsTabs } from "../../../../components/settings-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -35,14 +35,18 @@ export default async function SettingsProfile({
   const saved = sp.saved === "1";
   return (
     <div className="container-page py-10 max-w-2xl">
-      <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-bold">{lang === "ar" ? "البروفايل" : "Profile"}</h1>
-        <Link href={lp(lang, "/settings/account")} className="text-sm font-semibold text-clay-deep hover:underline">
-          {lang === "ar" ? "إعدادات الحساب" : "Account settings"}
-        </Link>
-      </div>
+      <h1 className="text-2xl font-bold">{lang === "ar" ? "الإعدادات" : "Settings"}</h1>
+      <div className="mt-4"><SettingsTabs locale={lang} active="profile" /></div>
       {error && <p className="mt-4 rounded-lg border border-danger/40 bg-danger/5 px-4 py-2 text-sm text-danger">{error}</p>}
-      {saved && <p className="mt-4 rounded-lg border border-olive/40 bg-olive/5 px-4 py-2 text-sm text-olive">{lang === "ar" ? "اتحفظ" : "Saved"}</p>}
+      {saved && (
+        <div role="status" className="mt-5 flex items-start gap-3 rounded-lg border border-olive/45 bg-olive/8 px-4 py-3">
+          <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-olive text-[11px] font-bold text-white">✓</span>
+          <p className="text-sm text-ink">
+            <span className="font-semibold">{lang === "ar" ? "تم الحفظ." : "Saved."}</span>{" "}
+            {lang === "ar" ? "التغييرات باينة على بروفايلك العام دلوقتي." : "Your public profile shows the changes now."}
+          </p>
+        </div>
+      )}
       <form action={saveProfile} className="mt-6 card p-6 space-y-5">
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="next" value="/settings/profile" />
@@ -53,7 +57,7 @@ export default async function SettingsProfile({
           </div>
           <div>
             <label className="label" htmlFor="display_name">{t.displayName}</label>
-            <input id="display_name" name="display_name" defaultValue={p?.display_name ?? ""} className="field" />
+            <input id="display_name" name="display_name" defaultValue={p?.display_name ?? ""} placeholder={lang === "ar" ? `مثال: ${p?.handle ?? user.handle}` : `e.g. ${p?.handle ?? user.handle}`} className="field" />
           </div>
         </div>
         <div>
@@ -66,11 +70,13 @@ export default async function SettingsProfile({
         </div>
         <fieldset>
           <legend className="label">{t.skills} / {t.interests}</legend>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-64 overflow-auto border border-line rounded-lg p-3">
+          <div className="flex flex-wrap gap-2 rounded-lg border border-line p-3">
             {skills.map((s: any) => (
-              <label key={s.slug} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="skills" value={s.slug} defaultChecked={mineSet.has(s.slug)} />
-                {lang === "ar" ? s.name_ar : s.name_en}
+              <label key={s.slug} className="cursor-pointer select-none">
+                <input type="checkbox" name="skills" value={s.slug} defaultChecked={mineSet.has(s.slug)} className="peer sr-only" />
+                <span className="chip inline-block text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper">
+                  {lang === "ar" ? s.name_ar : s.name_en}
+                </span>
               </label>
             ))}
           </div>

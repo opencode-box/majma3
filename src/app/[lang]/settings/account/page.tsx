@@ -4,6 +4,7 @@ import { currentUser } from "../../../../lib/auth";
 import { redirect } from "next/navigation";
 import { one } from "../../../../lib/db";
 import { changeEmail, changePassword, deleteAccount } from "../../../../lib/actions";
+import { SettingsTabs } from "../../../../components/settings-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -25,14 +26,23 @@ export default async function SettingsAccount({
   const token = typeof sp.token === "string" ? sp.token : "";
   return (
     <div className="container-page py-10 max-w-2xl space-y-8">
-      <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-bold">{lang === "ar" ? "إعدادات الحساب" : "Account settings"}</h1>
-        <Link href={lp(lang, "/settings/profile")} className="text-sm font-semibold text-clay-deep hover:underline">
-          {lang === "ar" ? "البروفايل" : "Profile"}
-        </Link>
-      </div>
-      {error && <p className="rounded-lg border border-danger/40 bg-danger/5 px-4 py-2 text-sm text-danger">{error}</p>}
-      {saved && <p className="rounded-lg border border-olive/40 bg-olive/5 px-4 py-2 text-sm text-olive">{lang === "ar" ? "اتحفظ" : "Saved"}</p>}
+      <h1 className="text-2xl font-bold">{lang === "ar" ? "الإعدادات" : "Settings"}</h1>
+      <div className="mt-4"><SettingsTabs locale={lang} active="account" /></div>
+      {error && (
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger/40 bg-danger/5 px-4 py-3">
+          <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-danger text-[11px] font-bold text-white">!</span>
+          <p className="text-sm text-ink">{error}</p>
+        </div>
+      )}
+      {saved && (
+        <div role="status" className="flex items-start gap-3 rounded-lg border border-olive/45 bg-olive/8 px-4 py-3">
+          <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-olive text-[11px] font-bold text-white">✓</span>
+          <p className="text-sm text-ink">
+            <span className="font-semibold">{lang === "ar" ? "تم الحفظ." : "Saved."}</span>{" "}
+            {lang === "ar" ? "كلمة السر الجديدة شغالة من دلوقتي، وأي جهاز تاني هيتسجل خروجه." : "The new password works now, and other devices are signed out."}
+          </p>
+        </div>
+      )}
 
       <section className="card p-6 space-y-4">
         <h2 className="text-lg font-semibold">{lang === "ar" ? "الإيميل" : "Email"}</h2>

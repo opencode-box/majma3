@@ -80,7 +80,7 @@ export async function SiteHeader({
                 >
                   {initials(user.display_name, user.handle)}
                 </span>
-                <span className="hidden text-sm font-semibold sm:inline">@{user.handle}</span>
+                <span className="hidden max-w-[9rem] truncate text-sm font-semibold sm:inline" dir="ltr">@{user.handle}</span>
                 <span className="text-[10px] text-ink-mute" aria-hidden>▾</span>
               </summary>
               <div className="absolute end-0 mt-2 w-52 rounded-xl border border-line bg-[#fffdf9] p-1.5 shadow-lg">
