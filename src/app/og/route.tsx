@@ -1,38 +1,31 @@
 import { ImageResponse } from "next/og";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { one } from "../../lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const KIND_AR: Record<string, string> = {
-  project: "مشروع",
-  idea: "فكرة",
-  open_source: "مفتوح المصدر",
-  startup: "ستارت أب",
+const KIND_EN: Record<string, string> = {
+  project: "PROJECT",
+  idea: "IDEA",
+  open_source: "OPEN SOURCE",
+  startup: "STARTUP",
 };
-
-const fontPath = (file: string) => path.join(process.cwd(), "public", "fonts", file);
 
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("slug") ?? "";
-  const p = slug
-    ? await one<any>(
-        `select p.name, p.tagline, p.kind, pr.handle
-           from projects p join profiles pr on pr.id = p.owner_id
-          where p.slug = $1 and p.status = 'published'`,
-        [slug]
-      )
-    : null;
-
-  const [kufi, sans] = await Promise.all([
-    readFile(fontPath("NotoKufiArabic-variable.ttf")),
-    readFile(fontPath("NotoSansArabic-variable.ttf")),
-  ]);
-
-  const title = p?.name ?? "مَجمَع";
-  const titleSize = title.length > 40 ? 58 : title.length > 26 ? 68 : 82;
+  let p: any = null;
+  try {
+    p = slug
+      ? await one<any>(
+          `select p.slug, p.kind, pr.handle
+             from projects p join profiles pr on pr.id = p.owner_id
+            where p.slug = $1 and p.status = 'published'`,
+          [slug]
+        )
+      : null;
+  } catch {
+    p = null;
+  }
 
   return new ImageResponse(
     (
@@ -42,87 +35,51 @@ export async function GET(req: Request) {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          direction: "rtl",
-          background: "#f2efe8",
-          padding: "64px 72px 56px",
-          fontFamily: "Noto Sans Arabic",
+          justifyContent: "space-between",
+          background: "#0c0c0c",
+          padding: "72px 80px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
             <div
               style={{
-                width: 52,
-                height: 52,
-                background: "#0c0c0c",
-                borderRadius: 10,
+                width: 60,
+                height: 60,
+                background: "#f2efe8",
+                borderRadius: 12,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "#f2efe8",
-                fontSize: 30,
-                fontFamily: "Noto Kufi Arabic",
-                paddingBottom: 4,
+                color: "#0c0c0c",
+                fontSize: 34,
               }}
             >
-              م
+              M
             </div>
-            <div style={{ display: "flex", fontSize: 38, color: "#0c0c0c", fontFamily: "Noto Kufi Arabic" }}>مَجمَع</div>
+            <div style={{ display: "flex", fontSize: 40, color: "#f2efe8", letterSpacing: 1 }}>MAJMA3</div>
           </div>
-          <div style={{ display: "flex", fontSize: 24, color: "#6f6a60" }}>
-            {p ? KIND_AR[p.kind] ?? p.kind : "مجتمع عربي للمشاريع"}
+          <div style={{ display: "flex", fontSize: 24, color: "#a8a39a", letterSpacing: 3 }}>
+            {p ? KIND_EN[p.kind] ?? "PROJECT" : "COMMUNITY"}
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: titleSize,
-              lineHeight: 1.3,
-              color: "#0c0c0c",
-              fontFamily: "Noto Kufi Arabic",
-            }}
-          >
-            {title}
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 76, color: "#f2efe8", lineHeight: 1.2 }}>Projects, not profiles</div>
+          <div style={{ display: "flex", fontSize: 32, color: "#a8a39a", marginTop: 18 }}>
+            Show what you are building. Say what you need. Find the people.
           </div>
-          {p?.tagline ? (
-            <div style={{ display: "flex", fontSize: 32, lineHeight: 1.6, color: "#3b3b36", marginTop: 20 }}>
-              {p.tagline.length > 110 ? p.tagline.slice(0, 110) + "…" : p.tagline}
-            </div>
-          ) : (
-            <div style={{ display: "flex", fontSize: 32, lineHeight: 1.6, color: "#3b3b36", marginTop: 20 }}>
-              المشروع هو البطل، مش البروفايل
-            </div>
-          )}
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderTop: "2px solid rgba(12,12,12,0.12)",
-            paddingTop: 24,
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 26, color: "#6f6a60", direction: "ltr" }}>
-            {p ? `@${p.handle}` : "majma3"}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ display: "flex", fontSize: 24, color: "#6f6a60" }}>اعرض اللي بتبنيه</div>
-            <div style={{ display: "flex", width: 92, height: 10, background: "#ff4a1c" }} />
-          </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2px solid rgba(242,239,232,0.18)", paddingTop: 28 }}>
+          <div style={{ display: "flex", fontSize: 28, color: "#a8a39a" }}>{p ? `@${p.handle}` : "majma3"}</div>
+          <div style={{ display: "flex", width: 100, height: 12, background: "#ff4a1c" }} />
         </div>
       </div>
     ),
     {
       width: 1200,
       height: 630,
-      fonts: [
-        { name: "Noto Kufi Arabic", data: kufi, weight: 400 as const, style: "normal" as const },
-        { name: "Noto Sans Arabic", data: sans, weight: 400 as const, style: "normal" as const },
-      ],
       headers: { "cache-control": "public, max-age=3600, s-maxage=86400" },
     }
   );
