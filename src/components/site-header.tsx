@@ -60,13 +60,13 @@ export async function SiteHeader({
           <div className="flex items-center gap-2">
             <Link
               href={lp(locale, "/notifications")}
-              className="relative rounded-lg px-2 py-1.5 text-sm hover:bg-paper-2"
+              className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm hover:bg-paper-2"
               aria-label={`${t.notifications}${unread ? ` · ${unread}` : ""}`}
             >
               <span aria-hidden className="sm:hidden">◔</span>
               <span className="hidden sm:inline">{t.notifications}</span>
               {unread > 0 && (
-                <span className="absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold text-white">
+                <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold tabular-nums text-white">
                   {unread}
                 </span>
               )}
