@@ -105,8 +105,13 @@ export default async function ProjectPage({
   return (
     <div className="container-page py-10">
       {sp.reported && (
-        <p className="mb-4 rounded-lg border border-olive/40 bg-olive-soft px-4 py-2 text-sm text-olive">
-          {lang === "ar" ? "وصلنا البلاغ، شكرًا." : "Report received, thank you."}
+        <p className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-olive/40 bg-olive-soft px-4 py-2 text-sm text-olive">
+          <span>{lang === "ar" ? "وصلنا البلاغ، وهيتراجع من الإدارة." : "Report received, the team will review it."}</span>
+          {(user?.role === "admin" || user?.role === "moderator") && (
+            <Link href={lp(lang, "/admin")} className="font-semibold underline underline-offset-2">
+              {lang === "ar" ? "افتح قائمة البلاغات" : "Open the report queue"}
+            </Link>
+          )}
         </p>
       )}
       <nav className="text-xs text-ink-mute mb-4 flex items-center gap-2">

@@ -94,6 +94,11 @@ export async function SiteHeader({
                 <Link href={lp(locale, `/u/${user.handle}`)} className="block rounded-lg px-2.5 py-2 text-sm hover:bg-paper-2">
                   {locale === "ar" ? "بروفايلي" : "My profile"}
                 </Link>
+                {(user.role === "admin" || user.role === "moderator") && (
+                  <Link href={lp(locale, "/admin")} className="block rounded-lg px-2.5 py-2 text-sm hover:bg-paper-2">
+                    {t.admin}
+                  </Link>
+                )}
                 <Link href={lp(locale, "/notifications")} className="block rounded-lg px-2.5 py-2 text-sm hover:bg-paper-2">
                   {t.notifications}
                   {unread > 0 && <span className="ms-1 text-xs text-clay-deep">({unread})</span>}

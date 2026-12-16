@@ -468,6 +468,19 @@ export async function reportContent(form: FormData) {
   redirect(`${fd(form, "back") || "/"}?reported=1`);
 }
 
+export async function decideReport(form: FormData) {
+  const user = await requireUser();
+  if (user.role !== "admin" && user.role !== "moderator") redirect("/dashboard");
+  const id = fd(form, "id");
+  const decision = fd(form, "decision") === "dismissed" ? "dismissed" : "actioned";
+  await q(`update reports set status = $2::report_status, handled_by = $3, handled_at = now() where id = $1 and status = 'open'`, [
+    id,
+    decision,
+    user.id,
+  ]);
+  redirect("/admin?done=1");
+}
+
 export async function deleteAccount() {
   const user = await requireUser();
   await q(`update projects set status='draft' where owner_id=$1`, [user.id]);

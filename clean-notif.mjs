@@ -1,0 +1,10 @@
+import pg from 'pg'; import fs from 'fs';
+const c=new pg.Client({connectionString:fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim(),ssl:{rejectUnauthorized:false}});
+await c.connect();
+const d=await c.query(`delete from notifications returning id`);
+console.log('notifications deleted:', d.rowCount);
+const r=await c.query(`select count(*)::int n from notifications`);
+console.log('notifications now:', r.rows[0].n);
+const rl=await c.query(`delete from rate_limits where bucket like '%layla@majma3.test%' returning bucket`);
+console.log('rate rows cleared:', rl.rowCount);
+await c.end();
