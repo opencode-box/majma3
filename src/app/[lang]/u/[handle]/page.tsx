@@ -51,17 +51,19 @@ export default async function Profile({
   const me = await currentUser();
   const error = typeof sp.error === "string" ? sp.error : "";
   const canInvite = !!me && me.id !== profile.id;
-  const myProjects = canInvite
-    ? await q<any>(`select id, name from projects where owner_id = $1 and status = 'published' order by updated_at desc`, [me!.id])
-    : [];
-  const inviteState = canInvite
-    ? await one<any>(
-        `select
-           exists(select 1 from project_members m join projects p on p.id = m.project_id where m.profile_id = $1 and p.owner_id = $2) as member,
-           exists(select 1 from invitations i join projects p on p.id = i.project_id where i.invitee_id = $1 and p.owner_id = $2 and i.status = 'pending') as invited`,
-        [profile.id, me!.id]
-      )
+  const ownedPublished = canInvite
+    ? await one<{ n: number }>(`select count(*)::int n from projects where owner_id = $1 and status = 'published'`, [me!.id])
     : null;
+  const myProjects = canInvite
+    ? await q<any>(
+        `select p.id, p.name from projects p
+          where p.owner_id = $1 and p.status = 'published'
+            and not exists (select 1 from project_members m where m.project_id = p.id and m.profile_id = $2)
+            and not exists (select 1 from invitations i where i.project_id = p.id and i.invitee_id = $2 and i.status = 'pending')
+          order by p.updated_at desc`,
+        [me!.id, profile.id]
+      )
+    : [];
   return (
     <div className="container-page py-10 max-w-4xl">
       {sp.invited === "1" && (
@@ -108,15 +110,15 @@ export default async function Profile({
         )}
       </section>
 
-      {canInvite && myProjects.length > 0 && (
+      {canInvite && (ownedPublished?.n ?? 0) > 0 && (
         <section className="mt-10 card p-6">
           <h2 className="text-lg font-semibold">{lang === "ar" ? "اعزمه على مشروع" : "Invite to a project"}</h2>
-          {inviteState?.member ? (
+          {myProjects.length === 0 ? (
             <p className="mt-2 text-sm text-ink-soft">
-              {lang === "ar" ? "الشخص ده عضو في مشروع من مشاريعك بالفعل." : "This person is already on one of your projects."}
+              {lang === "ar"
+                ? "مفيش مشروع متاح تدعوه عليه دلوقتي: هو عضو في مشاريعك، أو عنده دعوة مفتوحة عندك."
+                : "No project to invite them to right now: they are on your projects already, or have an open invitation."}
             </p>
-          ) : inviteState?.invited ? (
-            <p className="mt-2 text-sm font-semibold text-olive">{t.invitationOpen}</p>
           ) : (
             <form action={invitePerson} className="mt-4 space-y-3">
               <input type="hidden" name="invitee_id" value={profile.id} />

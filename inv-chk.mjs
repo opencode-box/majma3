@@ -1,0 +1,15 @@
+import pg from 'pg'; import fs from 'fs';
+const c=new pg.Client({connectionString:fs.readFileSync(process.env.HOME+'/.majma3-db-url','utf8').trim(),ssl:{rejectUnauthorized:false}});
+await c.connect();
+const who=await c.query(`select p.id, p.handle from profiles p where p.handle in ('layla','omar')`);
+console.log('profiles:', who.rows.map(r=>r.handle+' '+r.id).join(' | '));
+const proj=await c.query(`select p.id, p.name, p.status, pr.handle from projects p join profiles pr on pr.id=p.owner_id where pr.handle in ('layla','omar') order by p.created_at desc`);
+console.log('projects by test accounts:');
+proj.rows.forEach(r=>console.log('  ', r.status, r.name, '|', r.handle, r.id));
+const inv=await c.query("select count(*)::int n from invitations");
+console.log('invitations total:', inv.rows[0].n);
+const mem=await c.query(`select m.project_id, pr.handle from project_members m join profiles pr on pr.id=m.profile_id where pr.handle in ('layla','omar')`);
+console.log('memberships of test accounts:', mem.rows.length, mem.rows.map(r=>r.handle).join(','));
+const n=await c.query("select count(*)::int n from notifications");
+console.log('notifications:', n.rows[0].n);
+await c.end();
